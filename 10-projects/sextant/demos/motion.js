@@ -105,7 +105,12 @@ const MOTION = (() => {
   }
 
   function heading(ctx, x, y, text, compact) {
-    plateText(ctx, text, x, y, { size: compact ? 8 : 9, weight: 600, align: 'center' });
+    // a long heading shrinks to fit a narrow figure rather than run off its edges
+    let size = compact ? 8 : 9;
+    const room = ctx.canvas.clientWidth - 16;
+    const tw = plateTextWidth(ctx, text, { size, weight: 600 });
+    if (room > 0 && tw > room) size *= room / tw;
+    plateText(ctx, text, x, y, { size, weight: 600, align: 'center' });
   }
 
   // text on a paper ground, so it reads over coastlines and grid

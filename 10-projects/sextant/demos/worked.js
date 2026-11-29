@@ -165,11 +165,40 @@
   // one step from the start, so the page doesn't change height when the
   // figure first draws
   stages.forEach(el => { el.hidden = +el.dataset.stage !== 1; });
+  // the five steps' sheets, gathered into one sight reduction form under
+  // the step's text. It is printed whole from the start and fills in a
+  // block at a time: blocks past the current step show their labels only.
+  const formCells = [];
+  if (stageBox && stages.length) {
+    const form = document.createElement('div');
+    form.className = 'sight-form';
+    form.setAttribute('role', 'group');
+    form.setAttribute('aria-label', 'Sight reduction form');
+    form.innerHTML = '<header><span>Sight reduction form</span><span>19 Aug 2026 · 05:16:24 UTC</span></header><div class="form-grid"></div>';
+    const grid = form.querySelector('.form-grid');
+    stages.forEach(stage => {
+      const sheet = stage.querySelector('.sheet');
+      if (!sheet) return;
+      const cell = document.createElement('div');
+      cell.className = 'cell' + (stage.dataset.stage === '3' ? ' span' : '');
+      cell.dataset.stage = stage.dataset.stage;
+      cell.append(sheet);
+      grid.append(cell);
+      formCells.push(cell);
+    });
+    stageBox.append(form);
+  }
+  const fillForm = n => formCells.forEach(cell => {
+    cell.classList.toggle('blank', +cell.dataset.stage > n);
+    cell.classList.toggle('now', +cell.dataset.stage === n);
+  });
+  fillForm(1);
   let shown = 0;
   const showStage = n => {
     if (n === shown) return;
     shown = n;
     stages.forEach(el => { el.hidden = +el.dataset.stage !== n; });
+    fillForm(n);
     // a finger on the sextant's arm drags it; on the globe, a sideways
     // swipe turns it and an up-and-down one scrolls the page
     d.canvas.style.touchAction = n === 1 ? 'manipulation' : 'pan-y';

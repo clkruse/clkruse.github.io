@@ -164,7 +164,7 @@
     ctx.save(); ctx.strokeStyle = PLATE.ink; ctx.lineWidth = 0.8;
     ctx.beginPath(); arcBetween(ctx, cx, cy, cr, up, a); ctx.stroke(); ctx.restore();
     plateDataText(ctx, `${z}°`, cx - 8, cy - cr - 6, { size, align: 'right' });
-    plateText(ctx, 'FROM THE GP', cx - 8, cy - cr + 8, { size: size - 1, align: 'right' });
+    plateText(ctx, 'FROM THE GP', cx - (compact ? 5 : 8), cy - cr + 8, { size: size - (compact ? 1.4 : 1), align: 'right' });
 
     for (const q of [gp, you]) {
       ctx.save(); ctx.fillStyle = PLATE.ink; ctx.beginPath();
