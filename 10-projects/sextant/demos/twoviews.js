@@ -503,7 +503,7 @@ function drawSextantPlate(ctx, w, h, {
   {
     const vs = compact ? 10 : 12;
     const vt = fmt(hs);
-    ctx.save(); ctx.font = `700 ${plateSize(vs)}px ${PLATE.dataFont}`; const vw = ctx.measureText(vt).width; ctx.restore();
+    const vw = plateTextWidth(ctx, vt, { size: vs, weight: 700, font: PLATE.dataFont, tracking: 0, uppercase: false });
     ctx.save(); ctx.fillStyle = PLATE.paper; ctx.fillRect(armLab.x - vw / 2 - 3, armLab.y - plateSize(vs) * 0.6, vw + 6, plateSize(vs) * 1.2); ctx.restore();
     plateDataText(ctx, vt, armLab.x, armLab.y, { size: vs, weight: 700, align: 'center' });
     label(armLabel, armLab.x, armLab.y + (compact ? 14 : 17), { size: lsize, weight: 600, align: 'center' });

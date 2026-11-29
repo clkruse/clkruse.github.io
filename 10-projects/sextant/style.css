@@ -30,6 +30,16 @@
   font-display: swap;
 }
 
+/* Emphasis inside the figures: National Park ExtraBold (SIL OFL, license
+   beside the file), Latin subset. */
+@font-face {
+  font-family: "National Park";
+  src: url("assets/fonts/national-park-extrabold-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Charter";
   src: url("assets/fonts/charter-regular.woff2") format("woff2");
@@ -1066,6 +1076,85 @@ input[type="range"]::-moz-range-thumb {
     padding-right: calc(0.6 * 0.76rem);
   }
   .article .sheet .no { padding-right: 0.6em; }
+}
+
+/* the worked example's five sheets as one sight reduction form (gathered
+   by demos/worked.js). The form is printed whole; a block past the current
+   step shows its labels with nothing entered. */
+.article .sight-form {
+  margin: var(--rhythm) 0 var(--half-rhythm);
+  border: 1px solid var(--ink);
+}
+.article .sight-form > header {
+  display: flex; justify-content: space-between; gap: 2ch;
+  padding: 0.6em 0.8em 0.55em;
+  border-bottom: 1px solid var(--ink);
+  font: 600 0.7rem/1.2 var(--font-plate);
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+.article .sight-form > header span + span { font-weight: 500; }
+.article .sight-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.article .sight-form .sheet { max-width: none; margin: 0; border: 0; align-self: start; }
+.article .sight-form .cell { border-top: 1px solid var(--ink); }
+.article .sight-form .cell:nth-child(-n+2) { border-top: 0; }
+.article .sight-form .cell:nth-child(odd):not(.span) { border-right: 1px solid var(--ink); }
+.article .sight-form .cell.span { grid-column: 1 / -1; }
+.article .sight-form .cell.span + .cell { border-right: 1px solid var(--ink); }
+.article .sight-form .cell.span + .cell + .cell { border-right: 0; }
+.article .sight-form .sheet caption { border: 0; }
+.article .sight-form .sheet caption span + span { color: var(--ink); }
+.article .sight-form .cell.blank .val,
+.article .sight-form .cell.blank .val > *,
+.article .sight-form .cell.blank .op { color: transparent; }
+.article .sight-form .cell.blank th,
+.article .sight-form .cell.blank caption,
+.article .sight-form .cell.blank caption span + span { color: var(--faint); }
+.article .sight-form .cell.blank td.pending::after { content: none; }
+.article .sight-form .cell.now caption span:first-child::before { content: "▸ "; color: var(--red); }
+@media (max-width: 720px) {
+  .article .sight-form .form-grid { grid-template-columns: 1fr; }
+  .article .sight-form .cell,
+  .article .sight-form .cell.span + .cell,
+  .article .sight-form .cell:nth-child(odd):not(.span) { border-right: 0; border-top: 1px solid var(--ink); }
+  .article .sight-form .cell:first-child { border-top: 0; }
+  /* the date and time are lines 02 and 03 of the first block */
+  .article .sight-form > header span + span { display: none; }
+}
+
+/* an excerpt of the almanac's daily page, set in the body face as the
+   book is, with the line the reader looks up marked */
+.article .alm {
+  margin: var(--half-rhythm) 0 var(--rhythm);
+  max-width: 30rem;
+  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  font: 400 0.8rem/1.3 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.article .alm > header {
+  display: flex; justify-content: space-between;
+  padding: 0.35em 0.2em; border-bottom: 1px solid var(--ink);
+  font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.article .alm > header span + span { font-weight: 400; font-style: italic; text-transform: none; }
+.article .alm .cols { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.article .alm .cols > table + table { border-left: 1px solid var(--ink); }
+.article .alm table { width: 100%; border-collapse: collapse; }
+.article .alm th, .article .alm td {
+  padding: 0.08em 0.7em; text-align: right; font-weight: 400; white-space: nowrap;
+}
+.article .alm thead th {
+  padding-top: 0.35em; padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--ink); font-weight: 700; text-align: center; text-transform: uppercase;
+}
+.article .alm thead th sup { text-transform: none; font-size: 0.7em; line-height: 0; }
+.article .alm td:first-child, .article .alm th:first-child { text-align: left; }
+.article .alm tr.dots td { text-align: center; color: var(--faint); letter-spacing: 0.3em; }
+.article .alm tr.hit td { font-weight: 700; }
+.article .alm tr.hit td:first-child::before { content: "▸"; color: var(--red); margin-left: -0.75em; margin-right: 0.15em; }
+.article .alm + .alm-note {
+  margin: calc(-1 * var(--half-rhythm)) 0 var(--half-rhythm);
+  max-width: 30rem; text-indent: 0;
+  font: 400 0.78rem/1.4 var(--font-plate); color: var(--faint);
 }
 
 /* the worked example's steps: one shows at a time, under its figure; the

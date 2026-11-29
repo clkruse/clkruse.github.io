@@ -134,12 +134,27 @@ const PLATE = Object.freeze({
 });
 
 // Routed Gothic has one weight, as a lettering template does. Emphasis
-// (weight 600 and up) is the same letter drawn with a thicker pen: stroke
-// the glyph just filled, in the same ink. Call with the font and fill set.
-const PLATE_PEN = 0.052;
+// (weight 600 and up) is set in National Park ExtraBold, a router-cut sign
+// face with the same round stroke ends, whose counters stay open where a
+// thickened Routed Gothic closes up.
+const PLATE_BOLD = '800 {size}px "National Park", ';
+// the bundled file is the Latin subset; anything else keeps Routed Gothic
+const PLATE_BOLD_HAS = /[\u0000-\u00FF\u2000-\u206F\u2212]/;
+let plateBoldReady = false;
+const plateBoldOn = (weight, font, char) => plateBoldReady && weight >= 600
+  && String(font).includes('Routed Gothic') && PLATE_BOLD_HAS.test(char);
+// Until that face arrives, and for the few characters it lacks, emphasis is
+// the same Routed Gothic letter drawn with a thicker pen: stroke the glyph
+// just filled, in the same ink. Call with the font and fill set.
+const PLATE_PEN = 0.072;
 let plateFaceReady = false;
+const platePenOn = (weight, font) => plateFaceReady && !plateBoldReady && weight >= 600 && String(font).includes('Routed Gothic');
+// the thicker pen widens every letter by its own width, half on each side,
+// so emphasised text is spaced out by that much to keep the gaps it had
+const platePenGap = (weight, size, font) => platePenOn(weight, font) ? size * PLATE_PEN : 0;
 function platePen(ctx, text, x, y, weight, size, font) {
-  if (!plateFaceReady || weight < 600 || !String(font).includes('Routed Gothic')) return;
+  const lone = plateFaceReady && plateBoldReady && weight >= 600 && String(font).includes('Routed Gothic') && !PLATE_BOLD_HAS.test(text);
+  if (!platePenOn(weight, font) && !lone) return;
   ctx.save();
   ctx.strokeStyle = ctx.fillStyle;
   ctx.lineWidth = size * PLATE_PEN;
@@ -162,6 +177,13 @@ if (document.fonts?.load) {
       wake();
     })
     .catch(() => {});
+  document.fonts.load('800 12px "National Park"')
+    .then(faces => {
+      plateBoldReady = faces.length > 0;
+      document.querySelectorAll('canvas').forEach(c => { c._plateLabelMemory = new Map(); });
+      wake();
+    })
+    .catch(() => {});
   // labels pick their seats on the first frames, possibly in a fallback
   // face; once the plate face arrives, let every figure choose again
   document.fonts.ready.then(() => {
@@ -172,21 +194,37 @@ if (document.fonts?.load) {
 
 // Demos lay out in nominal plate sizes; every glyph is drawn this much
 // larger so figure text reads at article scale.
-const PLATE_TEXT_SCALE = 1.22;
+const PLATE_TEXT_SCALE = 1.32;
 const plateSize = size => (size || 9) * PLATE_TEXT_SCALE;
 // digits advance on one fixed width so changing numbers never shift the
 // text around them (tabular figures, which canvas cannot request)
 const DIGIT = /[0-9]/;
 
+// Sets ctx.font one character at a time: the bold face where emphasis asks
+// for it and the face has the character, the plate face otherwise.
+function plateFace(ctx, weight, size, font) {
+  const plain = `${weight} ${size}px ${font}`;
+  const bold = PLATE_BOLD.replace('{size}', size) + font;
+  const figures = {};
+  let current = null;
+  ctx.font = plain;
+  return {
+    use(char) {
+      const want = plateBoldOn(weight, font, char) ? bold : plain;
+      if (want !== current) { ctx.font = want; current = want; }
+    },
+    figure() { return figures[current] ??= ctx.measureText('0').width; },
+  };
+}
+
 function plateTextWidth(ctx, text, opts = {}) {
   const value = opts.uppercase === false ? String(text) : String(text).toUpperCase();
   const size = plateSize(opts.size);
-  const tracking = opts.tracking ?? size * 0.075;
+  const tracking = (opts.tracking ?? size * 0.075) + platePenGap(opts.weight || 500, size, opts.font || PLATE.font);
   ctx.save();
-  ctx.font = `${opts.weight || 500} ${size}px ${opts.font || PLATE.font}`;
-  const figure = ctx.measureText('0').width;
+  const face = plateFace(ctx, opts.weight || 500, size, opts.font || PLATE.font);
   let width = 0;
-  for (const char of value) width += DIGIT.test(char) ? figure : ctx.measureText(char).width;
+  for (const char of value) { face.use(char); width += DIGIT.test(char) ? face.figure() : ctx.measureText(char).width; }
   ctx.restore();
   return width + Math.max(0, value.length - 1) * tracking;
 }
@@ -194,19 +232,20 @@ function plateTextWidth(ctx, text, opts = {}) {
 function plateText(ctx, text, x, y, opts = {}) {
   const value = opts.uppercase === false ? String(text) : String(text).toUpperCase();
   const size = plateSize(opts.size);
-  const tracking = opts.tracking ?? size * 0.075;
+  const tracking = (opts.tracking ?? size * 0.075) + platePenGap(opts.weight || 500, size, opts.font || PLATE.font);
   const width = plateTextWidth(ctx, value, opts);
   const align = opts.align || 'left';
   let cursor = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
 
   ctx.save();
-  ctx.font = `${opts.weight || 500} ${size}px ${opts.font || PLATE.font}`;
+  const face = plateFace(ctx, opts.weight || 500, size, opts.font || PLATE.font);
   ctx.fillStyle = PLATE.ink;
   ctx.textAlign = 'left';
   ctx.textBaseline = opts.baseline || 'middle';
-  const figure = ctx.measureText('0').width;
   for (const char of value) {
+    face.use(char);
     if (DIGIT.test(char)) {
+      const figure = face.figure();
       const glyph = ctx.measureText(char).width;
       ctx.fillText(char, cursor + (figure - glyph) / 2, y);
       platePen(ctx, char, cursor + (figure - glyph) / 2, y, opts.weight || 500, size, opts.font || PLATE.font);

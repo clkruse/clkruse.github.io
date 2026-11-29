@@ -142,10 +142,10 @@
 
     // the sky: a fixed scale, with each star's offset west of Aries drawn
     // as an arrow from Aries, stacked longest on top
-    const rowStep = compact ? 15 : 16, row0 = pad + (compact ? 28 : 30);
+    const rowStep = compact ? 15 : 16, row0 = pad + (compact ? 32 : 32);
     const rowY = i => row0 + (STARS.length - 1 - i) * rowStep;
     const skyY = rowY(0) + (compact ? 13 : 14);
-    plateText(ctx, 'THE SKY · EACH STAR’S FIXED OFFSET FROM ARIES', x0, pad + 6, { size: size - 0.5, weight: 700 });
+    plateText(ctx, 'THE SKY · EACH STAR’S FIXED OFFSET FROM ARIES', x0, pad + 5, { size: size - 0.5, weight: 700 });
     plateLine(ctx, { x: x0, y: skyY }, { x: x0 + W, y: skyY }, { weight: 1.2 });
     for (let o = -40; o <= 320; o += 10) {
       const x = xA - o * k;

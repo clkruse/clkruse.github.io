@@ -255,12 +255,15 @@ When a region becomes crowded, the preferred response is:
 
 Inside the diagram:
 
-- Use one face for everything in the figure, labels and numbers alike. The project bundles
+- Use one face for regular text in the figure, labels and numbers alike. The project bundles
   Routed Gothic (`assets/fonts`, SIL OFL), drawn after the Leroy stencil lettering of period
   engineering drawings, so every device draws the same plate. Jost, which sets the captions
   and margins, is the fallback while it loads.
-- Routed Gothic has one weight. Weight 600 and up is drawn as the same letter with a thicker
-  pen (`platePen` in `app.js`), not a bold font.
+- Routed Gothic has one weight. Weight 600 and up is set in National Park ExtraBold
+  (`assets/fonts`, SIL OFL, Latin subset), a router-cut sign face with the same round stroke
+  ends, whose counters stay open at small sizes. `plateFace` in `app.js` picks the face one
+  character at a time. Until the bold face loads, and for characters it lacks (Greek, ≈, →),
+  emphasis falls back to the Routed Gothic letter drawn with a thicker pen (`platePen`).
 - Routed Gothic is wider than a condensed face. Size boxes, table columns, and label lanes from measured
   text, never from hard-coded widths, so a font change cannot overflow them.
 - Use uppercase, modest tracking, and regular weight for short diagram labels. Weight 600 is
@@ -284,16 +287,16 @@ Both helpers draw digits on a fixed advance (the width of `0`), so live numbers 
 width. Keep text that contains a changing number in these helpers.
 
 Sizes are nominal. Every plate text helper (and the labeler's collision boxes) multiplies the
-size it is given by `PLATE_TEXT_SCALE` (1.22), so a demo passing `size: 9` renders at about
-11 px. Write sizes in nominal units; adjust the one constant if all figure text needs to grow
+size it is given by `PLATE_TEXT_SCALE` (1.32), so a demo passing `size: 9` renders at about
+12 px. Write sizes in nominal units; adjust the one constant if all figure text needs to grow
 or shrink. Code that lays out lines by hand must multiply by `PLATE_TEXT_SCALE` too (see
 `demos/almanac.js`). Practical minimums, nominal (rendered in parentheses):
 
-- Essential desktop canvas text: 9 (11 px) or larger.
-- Secondary desktop annotation: 8 (9.8 px) or larger.
-- Essential mobile canvas text: 8 (9.8 px) or larger.
-- Secondary mobile annotation: 7.5 (9.2 px) or larger.
-- A very short, direct chart label may reach 6.8 (8.3 px) only when it is secondary and no
+- Essential desktop canvas text: 9 (11.9 px) or larger.
+- Secondary desktop annotation: 8 (10.6 px) or larger.
+- Essential mobile canvas text: 8 (10.6 px) or larger.
+- Secondary mobile annotation: 7.5 (9.9 px) or larger.
+- A very short, direct chart label may reach 6.8 (9 px) only when it is secondary and no
   longer wording can replace it.
 
 Never shrink a paragraph, formula, instruction, or critical value to make a dense layout fit.

@@ -335,7 +335,7 @@
       : [['STAR ABOVE DECK', `${(STAR - roll).toFixed(1)}°`], ['TRUE ALTITUDE', `${STAR.toFixed(1)}°`]];
     const bx = pad, by = pad + (compact ? 18 : 22);
     const rh = compact ? 15 : 17;
-    const c1 = compact ? 86 : 104, c2 = compact ? 64 : 76;
+    const c1 = compact ? 92 : 110, c2 = compact ? 74 : 84;
     ctx.save();
     ctx.strokeStyle = ink; ctx.lineWidth = MEDIUM;
     ctx.strokeRect(bx + 0.5, by + 0.5, c1 + c2, rh * rows.length);
