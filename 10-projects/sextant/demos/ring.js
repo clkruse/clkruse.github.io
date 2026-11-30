@@ -267,6 +267,11 @@
       gpSeat(side, -9, side < 0 ? 'left-up' : 'right-up'),
       gpSeat(side, 10, side < 0 ? 'left-down' : 'right-down'),
       gpSeat(-side, -9, side < 0 ? 'right-up' : 'left-up'),
+      gpSeat(-side, 10, side < 0 ? 'right-down' : 'left-down'),
+      // further off, for when you stand almost on the GP
+      gpSeat(side, -22, 'far-up'),
+      gpSeat(side, 23, 'far-down'),
+      gpSeat(-side, -22, 'far-up-other'),
     ], { size, leader: false, backed: false, key: 'gp' });
     if (gpLabel) rects.push(gpLabel.rect);
 

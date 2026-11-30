@@ -257,22 +257,49 @@ const MOTION = (() => {
       plateText(ctx, 'STARLIGHT', rayEnd.x - 6, (limbTop + rayTop) / 2, { size: size - 0.5, align: 'right' });
     }
     // the track always runs east of the GP, so its name sits to the west
-    M.backedText(ctx, compact ? 'GP' : 'GP · STAYS UNDER THE STAR', gp.x - 8, gp.y - (compact ? 8 : 10),
-      { size, weight: 600, align: 'right' });
+    // the boxes the names hold, so the lesser ones can keep clear of them
+    const boxOf = (text, x, y, opts) => {
+      const tw = plateTextWidth(ctx, text, opts), th = plateSize(opts.size) * 1.25;
+      const x0 = opts.align === 'center' ? x - tw / 2 : opts.align === 'right' ? x - tw : x;
+      return { x: x0 - 3, y: y - th / 2, w: tw + 6, h: th };
+    };
+    const hits = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const taken = [];
+    const gpText = compact ? 'GP' : 'GP · STAYS UNDER THE STAR';
+    const gpOpts = { size, weight: 600, align: 'right' };
+    M.backedText(ctx, gpText, gp.x - 8, gp.y - (compact ? 8 : 10), gpOpts);
+    taken.push(boxOf(gpText, gp.x - 8, gp.y - (compact ? 8 : 10), gpOpts));
     if (you.front) {
       // under you, clear of the call-out ring
       const ry = callout ? callout.ring.r : 6;
-      M.backedText(ctx, 'YOU', you.x, you.y + ry + (compact ? 7 : 8), { size, weight: 600, align: 'center' });
+      const youOpts = { size, weight: 600, align: 'center' };
+      M.backedText(ctx, 'YOU', you.x, you.y + ry + (compact ? 7 : 8), youOpts);
+      taken.push(boxOf('YOU', you.x, you.y + ry + (compact ? 7 : 8), youOpts));
     }
     if (moved > 12 && start.front) {
-      M.backedText(ctx, 'GP AT 0 h', clamp(start.x, bounds.x + 30, bounds.x + bounds.w - 30), start.y + (compact ? 11 : 13),
-        { size: size - 0.5, align: 'center' });
+      // under where the GP began, or over it or beside it when a name is in the way
+      const sOpts = { size: size - 0.5, align: 'center' };
+      const sx = clamp(start.x, bounds.x + 30, bounds.x + bounds.w - 30), sd = compact ? 11 : 13;
+      const seats = [
+        { x: sx, y: start.y + sd, align: 'center' },
+        { x: sx, y: start.y - sd, align: 'center' },
+        { x: start.x + 9, y: start.y, align: 'left' },
+        { x: start.x - 9, y: start.y, align: 'right' },
+        { x: sx, y: start.y + sd * 2.1, align: 'center' },
+      ].map(c => ({ ...c, box: boxOf('GP AT 0 h', c.x, c.y, { ...sOpts, align: c.align }) }));
+      const seat = seats.find(c => c.box.x >= bounds.x && c.box.x + c.box.w <= bounds.x + bounds.w && !taken.some(o => hits(c.box, o)));
+      if (seat) {
+        M.backedText(ctx, 'GP AT 0 h', seat.x, seat.y, { ...sOpts, align: seat.align });
+        taken.push(seat.box);
+      }
     }
-    // the parallel, named at its left end
+    // the parallel, named at its left end, where no other name stands
     let left = null;
     for (const q of par) if (q.front && (!left || q.x < left.x)) left = q;
     if (left && !compact) {
-      plateText(ctx, `${M.DEC}° N`, left.x - 6, left.y, { size: size - 1, align: 'right' });
+      const pOpts = { size: size - 1, align: 'right' };
+      const pBox = boxOf(`${M.DEC}° N`, left.x - 6, left.y, pOpts);
+      if (!taken.some(o => hits(pBox, o))) plateText(ctx, `${M.DEC}° N`, left.x - 6, left.y, pOpts);
     }
 
     timeStat.set(M.fmtH(hours.v));

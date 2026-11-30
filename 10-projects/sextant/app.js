@@ -315,8 +315,11 @@ function plateVector(ctx, a, b, opts = {}) {
 }
 
 function plateLeader(ctx, target, labelPoint, opts = {}) {
+  // the level run out of the label stops short of the target, so the shaft
+  // never has to turn back under it
+  const across = target.x - labelPoint.x;
   const elbow = opts.elbow || {
-    x: labelPoint.x + (target.x >= labelPoint.x ? 13 : -13),
+    x: labelPoint.x + Math.sign(across || 1) * Math.min(13, Math.abs(across) * 0.6),
     y: labelPoint.y,
   };
   ctx.save();
