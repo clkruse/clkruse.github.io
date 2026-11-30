@@ -237,6 +237,8 @@
     if (visible) reserveSegment(youTop, you);
     reserveSegment(gpRay, gp);
     labels.reserve({ x: star.x - starR - 3, y: star.y - starR - 3, w: starR * 2 + 6, h: starR * 2 + 6 });
+    // the note over both lines
+    labels.reserve({ x: noteX - 3, y: starY - 8, w: noteW + 6, h: 16 });
     // the globe outline itself
     for (let t = 0; t < TAU; t += 0.05) {
       labels.reserve({ x: cx + Math.cos(t) * R - 2, y: cy + Math.sin(t) * R - 2, w: 4, h: 4 }, 1);
@@ -305,13 +307,18 @@
       { x: gp.x - out * 8, y: gp.y - 12, align: away },
       { x: gp.x - out * 8, y: gp.y - 26, align: away },
       { x: gp.x - out * 10, y: gp.y + 16, align: away },
+      // further out, for when your altitude's figures stand beside the GP
+      { x: gp.x - out * 8, y: gp.y - 40, align: away },
+      { x: gp.x - out * 26, y: gp.y - 12, align: away },
+      { x: gp.x - out * 10, y: gp.y + 30, align: away },
+      { x: gp.x - out * 44, y: gp.y - 12, align: away },
     ];
     const atGp = z < 3;
     if (!atGp) labels.place('STAR’S GP', gp, gpCandidates, { size, leader: false, backed: false });
     // the observer label hunts outward around the observer for clear space
     const youCandidates = [];
-    for (const r of [14, 22, 32]) {
-      for (const turn of [0.9, 1.6, 0.35, 2.2]) {
+    for (const r of [14, 22, 32, 44]) {
+      for (const turn of [0.9, 1.6, 0.35, 2.2, 2.6, 3.0]) {
         const t = a + side * turn;
         const ex = Math.cos(t), ey = Math.sin(t);
         youCandidates.push({

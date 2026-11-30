@@ -64,7 +64,7 @@
 
   // line weights: the instrument's outline, its lesser parts, and the
   // thin work of dimensions, leaders and hatching
-  const HEAVY = 1.35, MEDIUM = 0.9, THIN = 0.55;
+  const HEAVY = 1.5, MEDIUM = 0.9, THIN = 0.55;
 
   function draw(ctx, w, h, t) {
     ctx.fillStyle = PLATE.paper;
@@ -93,8 +93,10 @@
       w / 2, pad + 4, { size: compact ? 7.5 : 9, weight: 600, align: 'center' });
 
     // ——— the frame that rolls with the deck, about the pedestal's foot ———
-    const G = { x: w * 0.5, y: h - (compact ? 40 : 44) };
-    const H = Math.min(h * (compact ? 0.34 : 0.37), compact ? 130 : 152);
+    // on a wide figure the instrument stands in the middle of the field to
+    // the right of the data block and eyepiece
+    const G = { x: w * (compact ? 0.5 : 0.6), y: h - (compact ? 40 : 44) };
+    const H = Math.min(h * (compact ? 0.34 : 0.4), compact ? 130 : 176);
     const rr = roll * D2R;
     const cr = Math.cos(rr), sr = Math.sin(rr);
     // a point u along the deck and v up from it, on the page
@@ -103,15 +105,19 @@
     // a direction a degrees up from the deck, on the page
     const deckDir = a => ({ x: Math.cos((a + roll) * D2R), y: -Math.sin((a + roll) * D2R) });
     // the telescope pivots near its balance point
-    const L = Math.min(w * (compact ? 0.46 : 0.36), (P.y - pad - 30) / 0.58);
+    const L = Math.min(w * (compact ? 0.46 : 0.4), (P.y - pad - 30) / 0.58);
     const fore = L * 0.58, aft = L * 0.42;
-    const Ra = Math.min(aft * 0.8, H - 30);
+    const Ra = Math.min(aft * 0.8, H - (compact ? 30 : 38));
     const trueAim = aim.v + roll;
     const onStar = Math.abs(trueAim - STAR) < 0.3;
     geo = { P, roll, u: deckDir(aim.v) };
 
     // ——— ground or deck: a heavy line over a hatched strip ———
-    const gl = compact ? w * 0.44 : Math.min(w * 0.42, 300);
+    // the deck stops short of the left margin, so the true horizontal can be
+    // named beyond its end, where the rolling deck never reaches
+    const thLines = compact ? ['TRUE', 'HORIZONTAL'] : ['TRUE HORIZONTAL'];
+    const thW = Math.max(...thLines.map(t => plateTextWidth(ctx, t, { size: lsize })));
+    const gl = Math.min(compact ? w * 0.44 : Math.min(w * 0.42, 300), G.x - pad - thW - 8, w - pad - G.x - 44);
     ctx.save();
     ctx.translate(G.x, G.y); ctx.rotate(-rr);
     const sp = new Path2D(); sp.rect(-gl, 0, gl * 2, 7);
@@ -123,13 +129,14 @@
     if (sea > 0.01) {
       ctx.save();
       ctx.globalAlpha = sea;
-      plateLine(ctx, { x: pad, y: G.y }, { x: w - pad, y: G.y }, { kind: 'long', weight: THIN });
-      plateText(ctx, 'TRUE HORIZONTAL', pad, G.y + 12, { size: lsize, align: 'left' });
+      // it ends just past the deck on the right, leaving the roll's figures clear
+      plateLine(ctx, { x: pad, y: G.y }, { x: G.x + gl + 2, y: G.y }, { kind: 'long', weight: THIN });
+      thLines.forEach((t, i) => plateText(ctx, t, pad, G.y + 12 + i * plateSize(lsize) * 1.25, { size: lsize, align: 'left' }));
       // the roll, dimensioned at the deck's end
       const rd = gl * 0.94;
       ctx.strokeStyle = ink; ctx.lineWidth = THIN;
       ctx.beginPath(); ctx.arc(G.x, G.y, rd, Math.min(0, -rr), Math.max(0, -rr)); ctx.stroke();
-      const rl = { x: G.x + rd + 8, y: G.y - Math.sin(rr) * rd / 2 };
+      const rl = { x: G.x + gl + 7, y: G.y - Math.sin(rr) * gl / 2 };
       plateText(ctx, 'ROLL', rl.x, rl.y - 6, { size: lsize, weight: 600, align: 'left' });
       plateDataText(ctx, `${roll >= 0 ? '+' : '−'}${Math.abs(roll).toFixed(1)}°`, rl.x, rl.y + 6, { size: lsize + 0.5, align: 'left' });
       ctx.restore();
@@ -144,56 +151,66 @@
     starGlyph(ctx, star.x, star.y, starR, ink);
     plateText(ctx, 'STAR', star.x - starR - 6, star.y, { size: lsize + 0.5, weight: 600, align: 'right' });
 
-    // ——— the pedestal ———
-    const bw = compact ? 34 : 46, cw = compact ? 5 : 6.5;
-    // base plate on two levelling feet
-    const foot = s => outline(poly([on(s * (bw - 9), 0), on(s * (bw - 3), 0), on(s * (bw - 4), 4), on(s * (bw - 8), 4)]), MEDIUM);
-    foot(-1); foot(1);
-    outline(poly([on(-bw, 4), on(bw, 4), on(bw, 10), on(-bw, 10)]));
-    // the column, tapering up to the yoke
-    const yokeY = H - (compact ? 16 : 20);
-    outline(poly([on(-cw * 1.5, 10), on(cw * 1.5, 10), on(cw, yokeY), on(-cw, yokeY)]));
-    // a spirit level on the base plate
-    const vial = on(bw * 0.52, 14);
-    const vw = compact ? 8 : 10, vh = compact ? 2.6 : 3;
-    ctx.save();
-    ctx.translate(vial.x, vial.y); ctx.rotate(-rr);
-    ctx.fillStyle = PLATE.paper; ctx.strokeStyle = ink; ctx.lineWidth = MEDIUM;
-    ctx.beginPath(); ctx.roundRect(-vw, -vh, vw * 2, vh * 2, vh); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = THIN;
-    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * vh * 1.4, -vh); ctx.lineTo(sx * vh * 1.4, vh); ctx.stroke(); }
-    ctx.beginPath(); ctx.arc(clamp(roll * 1.4, -vw + vh, vw - vh), 0, vh * 0.7, 0, TAU); ctx.stroke();
-    ctx.restore();
-
-    // ——— the graduated quadrant, fixed behind the pivot ———
-    // 0° level behind the pivot, 90° straight down the column; the
-    // telescope's index arm swings down across it as the front rises
+    // ——— the graduated quadrant behind the axis: 0° level, 90° straight
+    // down; the telescope's tail reads on it ———
     const back = a => deckDir(a + 180);
     const rp = (q, r) => ({ x: P.x + q.x * r, y: P.y + q.y * r });
     const band = compact ? 7 : 9;
     const rim = Ra + band * 0.3;
-    const quad = new Path2D();
-    quad.moveTo(P.x, P.y);
-    for (let a = 0; a <= 90; a += 1) { const q = rp(back(a), rim); quad.lineTo(q.x, q.y); }
-    quad.closePath();
-    outline(quad, MEDIUM);
-    // the limb: an inner line, and graduations every 2°, longer every 10°
+    const rect = (u0, u1, v0, v1, weight) => outline(poly([on(u0, v0), on(u1, v0), on(u1, v1), on(u0, v1)]), weight);
+    // a bar of half-width hw from p to q
+    const bar = (p, q, hw, weight) => {
+      const l = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l * hw, ny = (q.x - p.x) / l * hw;
+      outline(poly([{ x: p.x + nx, y: p.y + ny }, { x: q.x + nx, y: q.y + ny }, { x: q.x - nx, y: q.y - ny }, { x: p.x - nx, y: p.y - ny }]), weight);
+    };
+    // the stand's proportions: a base as wide as the arc, two legs up to the axis
+    const bw = Math.max(Ra * 0.95, compact ? 44 : 60), cw = compact ? 5 : 6.5;
+    const fw = bw * 0.7, lw = compact ? 3.4 : 4.6;
+    const legA = Math.atan2(fw, H - 10) * R2D;   // a leg's lean from the vertical
+    // three spokes carry the limb from the hub
+    for (const a of [0, 45, 90]) bar(rp(back(a), 3), rp(back(a), rim - band + 1), compact ? 1.5 : 2, MEDIUM);
+    {
+      const limb = new Path2D();
+      for (let a = -3; a <= 93; a += 1) { const q = rp(back(a), rim); limb[a === -3 ? 'moveTo' : 'lineTo'](q.x, q.y); }
+      for (let a = 93; a >= -3; a -= 1) { const q = rp(back(a), rim - band); limb.lineTo(q.x, q.y); }
+      limb.closePath();
+      outline(limb, MEDIUM);
+    }
+    // graduations: every degree where there is room, longer at fives and tens
     ctx.save();
-    ctx.strokeStyle = ink; ctx.lineWidth = THIN;
-    ctx.beginPath();
-    for (let a = 0; a <= 90; a += 1) { const q = rp(back(a), rim - band); ctx[a ? 'lineTo' : 'moveTo'](q.x, q.y); }
-    ctx.stroke();
-    for (let a = 0; a <= 90; a += 2) {
-      const q = back(a);
-      const len = a % 10 === 0 ? band : band * 0.45;
+    ctx.strokeStyle = ink; ctx.lineWidth = 0.45;
+    for (let a = 0; a <= 90; a += compact ? 2 : 1) {
+      const q = back(a), e = a;
+      const len = e % 10 === 0 ? band * 0.82 : e % 5 === 0 ? band * 0.58 : band * 0.34;
       const q0 = rp(q, rim - len), q1 = rp(q, rim);
       ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
     }
     ctx.restore();
-    for (const a of compact ? [0, 30, 60, 90] : [0, 20, 40, 60, 80]) {
-      const q = rp(back(a === 90 ? 84 : a), rim + (compact ? 9 : 10));
+    // figures outside the limb, but none where a leg stands or the
+    // telescope's tail lies across them
+    for (const a of compact ? [0, 30, 60] : [0, 10, 20, 30, 40, 50, 60, 70, 80]) {
+      if (Math.abs(a - aim.v) < (compact ? 9 : 6.5)) continue;
+      if (Math.abs(a - (90 - legA)) < (compact ? 9 : 5.5)) continue;
+      const q = rp(back(a), rim + (compact ? 9 : 10));
       plateDataText(ctx, `${a}`, q.x, q.y, { size: compact ? 6.5 : 7, align: 'center' });
     }
+
+    // ——— the stand: an A-frame on a plate with levelling screws ———
+    for (const sx of [-1, 1]) {
+      const c = sx * (bw - (compact ? 5 : 8)), hw = compact ? 3.2 : 4;
+      rect(c - hw - 0.5, c + hw + 0.5, 0, 2, MEDIUM);   // the pad on the ground
+      rect(c - 1.4, c + 1.4, 2, 4, THIN);               // its threaded stem
+      rect(c - hw, c + hw, 10, 13.5, MEDIUM);           // the knurled head over the plate
+      for (let k = -hw + 1; k < hw; k += 1.5) plateLine(ctx, on(c + k, 10.5), on(c + k, 13), { weight: 0.4 });
+    }
+    // the legs and a tie between them; then the plate they stand on and a
+    // shoe at each foot, drawn over their ends
+    const legAt = (sx, f) => on(sx * (fw + (cw * 0.5 - fw) * f), 10 + (H - 10) * f);
+    const tieF = 0.3;
+    bar(legAt(-1, tieF), legAt(1, tieF), compact ? 1.8 : 2.4, MEDIUM);
+    for (const sx of [-1, 1]) bar(legAt(sx, -0.03), legAt(sx, 1), lw, HEAVY);
+    rect(-bw, bw, 4, 10, HEAVY);
+    for (const sx of [-1, 1]) rect(sx * fw - lw - 5, sx * fw + lw + 5, 10, 14, MEDIUM);
 
     // centerline of the pedestal, through the pivot
     plateLine(ctx, on(0, -10), on(0, H + 16), { kind: 'construction', weight: THIN });
@@ -202,50 +219,65 @@
     const u = deckDir(aim.v);
     const n = { x: -u.y, y: u.x };
     const at = (s, tt = 0) => ({ x: P.x + u.x * s + n.x * tt, y: P.y + u.y * s + n.y * tt });
-    const seg = (s0, s1, r, weight = HEAVY) => outline(poly([at(s0, r), at(s1, r), at(s1, -r), at(s0, -r)]), weight);
-    const tr = compact ? 4.2 : 5.4;
+    // a length of tube from s0 to s1, of radius r0 opening (or closing) to r1
+    const seg = (s0, s1, r0, weight = HEAVY, r1 = r0) => outline(poly([at(s0, r0), at(s1, r1), at(s1, -r1), at(s0, -r0)]), weight);
+    // a knurled grip: fine lines across the tube
+    const knurl = (s0, s1, r) => { for (let x = s0 + 1.4; x < s1 - 0.6; x += 1.8) plateLine(ctx, at(x, r - 0.9), at(x, -r + 0.9), { weight: 0.4 }); };
+    const tr = compact ? 4.8 : 6.4;
     // a finger takes the telescope, from eyepiece to objective
     geo.grab = [[at(-aft), at(fore)]];
-    // the index arm: from the pivot down to the limb, pointing at the reading
     const bk = back(aim.v);
-    plateLine(ctx, P, rp(bk, rim), { weight: MEDIUM });
-    plateArrowhead(ctx, rp(bk, rim - 1), Math.atan2(bk.y, bk.x), compact ? 5 : 6);
-    // eyepiece, focuser, main tube, objective cell, dew shield
-    seg(-aft, -aft + L * 0.07, tr * 0.55, MEDIUM);
-    seg(-aft + L * 0.07, -aft + L * 0.13, tr * 0.78, MEDIUM);
-    seg(-aft + L * 0.13, fore * 0.8, tr);
-    seg(fore * 0.8, fore * 0.87, tr * 1.22);
+    // from the eye forward: eyecup, eyepiece barrel, knurled focus ring,
+    // draw tube, main tube, objective cell, dew shield
+    seg(-aft, -aft + L * 0.03, tr * 0.95, MEDIUM, tr * 0.6);
+    seg(-aft + L * 0.03, -aft + L * 0.085, tr * 0.55, MEDIUM);
+    seg(-aft + L * 0.085, -aft + L * 0.135, tr * 0.9, MEDIUM);
+    knurl(-aft + L * 0.085, -aft + L * 0.135, tr * 0.9);
+    seg(-aft + L * 0.135, -aft + L * 0.2, tr * 0.72, MEDIUM);
+    seg(-aft + L * 0.2, fore * 0.8, tr);
+    // a ring at each end of the main tube
+    seg(-aft + L * 0.2, -aft + L * 0.2 + 3, tr * 1.1, MEDIUM);
+    seg(fore * 0.8 - 3, fore * 0.8, tr * 1.1, MEDIUM);
+    seg(fore * 0.8, fore * 0.87, tr * 1.24);
     seg(fore * 0.87, fore, tr * 1.14, MEDIUM);
-    // the objective lens, sectioned
-    plateLine(ctx, at(fore * 0.835, tr * 1.1), at(fore * 0.835, -tr * 1.1), { weight: THIN });
-    // the clamp ring the yoke holds
-    seg(-L * 0.045, L * 0.045, tr * 1.32, MEDIUM);
+    // the objective lens inside its cell, as hidden lines
+    for (const dx of [-1.6, 1.6]) plateLine(ctx, at(fore * 0.835 + dx, tr * 1.12), at(fore * 0.835 + dx, -tr * 1.12), { kind: 'short', weight: THIN });
+    // the cradle the yoke holds, with its two clamp bands
+    seg(-L * 0.05, L * 0.05, tr * 1.32, MEDIUM);
+    for (const sx of [-1, 1]) plateLine(ctx, at(sx * L * 0.034, tr * 1.32), at(sx * L * 0.034, -tr * 1.32), { weight: THIN });
+    // the index, clamped to the tail where it crosses the limb: a small
+    // plate with the line the reading is taken at
+    {
+      const ih = compact ? 6.5 : 8.5;
+      const i0 = rim - band - 3, i1 = rim + 3;
+      const c0 = rp(bk, i0), c1 = rp(bk, i1), tx = -bk.y * ih, ty = bk.x * ih;
+      outline(poly([{ x: c0.x + tx, y: c0.y + ty }, { x: c1.x + tx, y: c1.y + ty }, { x: c1.x - tx, y: c1.y - ty }, { x: c0.x - tx, y: c0.y - ty }]), MEDIUM);
+      plateLine(ctx, rp(bk, i0 + 1.5), rp(bk, i1 - 1.5), { weight: HEAVY });
+    }
     // the optical axis, a centerline out along the line of sight
     plateLine(ctx, at(-aft - 8), at(fore + (onStar ? 0 : 70)), { kind: 'construction', weight: THIN });
     // the field of view: two edges spreading from the objective, the same
     // window of sky the eyepiece shows
-    const fl = fore * (compact ? 0.75 : 0.95);
+    // (stopping short of the figure's edge)
+    const mouth = at(fore);
+    const fl = Math.min(fore * (compact ? 0.75 : 0.95), Math.max(20, (w - pad - mouth.x) / Math.max(0.2, u.x) - 6));
     for (const sg of [1, -1]) {
       const a0 = at(fore, -sg * tr * 1.14), fd = deckDir(aim.v + sg * FOV);
       plateLine(ctx, a0, { x: a0.x + fd.x * fl, y: a0.y + fd.y * fl }, { kind: 'short', weight: THIN });
     }
 
-    // the yoke: a fork round the clamp ring, its pivot drawn with a center mark
+    // the bearing at the head of the frame, its axis drawn with a center mark
     const yr = tr * 1.9;
-    const yoke = new Path2D();
-    const yl = on(-cw * 1.2, yokeY), yrr = on(cw * 1.2, yokeY);
-    yoke.moveTo(yl.x, yl.y);
-    yoke.lineTo(yrr.x, yrr.y);
-    const ya = on(yr, H);
-    yoke.lineTo(ya.x, ya.y);
-    yoke.arc(P.x, P.y, yr, -rr, Math.PI - rr, true);
-    yoke.closePath();
-    outline(yoke, MEDIUM);
     ctx.save();
-    ctx.fillStyle = PLATE.paper; ctx.strokeStyle = ink; ctx.lineWidth = MEDIUM;
-    ctx.beginPath(); ctx.arc(P.x, P.y, compact ? 3 : 3.6, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = PLATE.paper; ctx.strokeStyle = ink;
+    ctx.lineWidth = HEAVY;
+    ctx.beginPath(); ctx.arc(P.x, P.y, yr, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.lineWidth = THIN;
-    const cm = compact ? 6 : 7.5;
+    ctx.beginPath(); ctx.arc(P.x, P.y, yr - 2.6, 0, TAU); ctx.stroke();
+    ctx.lineWidth = MEDIUM;
+    ctx.beginPath(); ctx.arc(P.x, P.y, compact ? 3 : 3.6, 0, TAU); ctx.stroke();
+    ctx.lineWidth = THIN;
+    const cm = yr + (compact ? 4 : 5);
     ctx.beginPath();
     ctx.moveTo(P.x - cm, P.y); ctx.lineTo(P.x + cm, P.y);
     ctx.moveTo(P.x, P.y - cm); ctx.lineTo(P.x, P.y + cm);
@@ -281,29 +313,48 @@
     }
 
     // ——— names, on leaders ———
+    const vr = compact ? 34 : Math.min(h * 0.125, w * 0.075);
+    const view = { x: compact ? pad + vr + 4 : pad + 97, y: (compact ? 104 : 136) + vr };
     const leader = (target, lx, ly, text, align = 'left', weight = 500) => {
       plateLeader(ctx, target, { x: lx + (align === 'left' ? -4 : 4), y: ly }, { head: 3.2 });
       plateText(ctx, text, lx, ly, { size: lsize, weight, align });
     };
     // the telescope, named off its upper side toward the front
     const tt = at(fore * 0.42, -tr);
-    leader(tt, tt.x - (compact ? 26 : 40), tt.y - (compact ? 26 : 30),
-      onStar && !compact ? 'TELESCOPE · ON THE STAR' : 'TELESCOPE · DRAG', 'right', 700);
+    {
+      const text = onStar && !compact ? 'TELESCOPE · ON THE STAR' : 'TELESCOPE · DRAG';
+      const dx = compact ? 26 : 40, ly = tt.y - (compact ? 26 : 30);
+      const tw = plateTextWidth(ctx, text, { size: lsize, weight: 700 });
+      // on the left unless that would set it over the eyepiece or the data
+      // block; then on the right
+      const leftEdge = tt.x - dx - tw;
+      const overView = leftEdge < view.x + vr + 3 && ly > view.y - vr - 24 && ly < view.y + vr + 9;
+      const overBlock = leftEdge < pad + (compact ? 166 : 194) + 8 && ly < pad + (compact ? 18 : 22) + (compact ? 30 : 34) + 10;
+      const side = overView || overBlock || leftEdge < pad ? 1 : -1;
+      // on the right it goes under a telescope that leans, over one that stands
+      const ry = aim.v + roll > 62 ? ly : tt.y + (compact ? 26 : 30);
+      leader(tt, tt.x + side * dx, side < 0 ? ly : ry, text, side < 0 ? 'right' : 'left', 700);
+    }
     // the quadrant, from its lower limb out to the left
     const qa = rp(back(compact ? 50 : 55), rim);
     leader(qa, P.x - Ra - (compact ? 22 : 34), qa.y + (compact ? 20 : 24), 'GRADUATED ARC', 'right');
-    // the pedestal and its level, out to the right
-    const lx = P.x + (compact ? 34 : 52);
-    const pc = on(cw * 1.3, H * 0.42);
-    leader(pc, lx, pc.y, 'PEDESTAL', 'left');
-    const vt = on(bw * 0.52 + vw, 14);
-    leader(vt, lx, vt.y - (compact ? 12 : 14), 'SPIRIT LEVEL', 'left');
-    if (sea < 0.5) { const ge = on(gl, 0); plateText(ctx, 'LEVEL GROUND', ge.x, ge.y - 8, { size: lsize, align: 'right' }); }
-    else { const ge = on(-gl, 0); plateText(ctx, 'DECK', ge.x + 2, ge.y - 8, { size: lsize, align: 'left' }); }
+    // a levelling screw, named out to the right
+    const lx = P.x + bw + (compact ? 12 : 26);
+    const ps = on(bw - (compact ? 5 : 8) + 4, 12);
+    if (!compact) leader(ps, lx, ps.y - 12, 'LEVELLING SCREW', 'left');
+    // (under the line on a phone, where the stand takes up the room above it)
+    if (sea < 0.5) { const ge = on(gl, 0); plateText(ctx, 'LEVEL GROUND', ge.x, ge.y + 16, { size: lsize, align: 'right' }); }
+    else {
+      // riding the deck's left end, over a paper ground where the horizontal passes behind
+      const ge = on(-gl, 0);
+      const dw = plateTextWidth(ctx, 'DECK', { size: lsize });
+      ctx.save(); ctx.fillStyle = PLATE.paper;
+      ctx.fillRect(ge.x, ge.y - 8 - plateSize(lsize) * 0.6, dw + 4, plateSize(lsize) * 1.2);
+      ctx.restore();
+      plateText(ctx, 'DECK', ge.x + 2, ge.y - 8, { size: lsize, align: 'left' });
+    }
 
     // ——— the eyepiece: a reticle, and the star wherever the telescope leaves it ———
-    const vr = compact ? 34 : Math.min(h * 0.15, w * 0.085);
-    const view = { x: pad + vr + 4, y: (compact ? 104 : 136) + vr };
     const k = vr / FOV;
     const off = (trueAim - STAR) * k;
     plateEyepiece(ctx, view.x, view.y, vr, () => {

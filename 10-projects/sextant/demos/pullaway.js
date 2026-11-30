@@ -129,9 +129,13 @@
       arcBetween(ctx, cx, starY, ar, Math.PI / 2, Math.atan2(-dir.y, -dir.x));
       ctx.stroke(); ctx.restore();
       const mid = (Math.PI / 2 + Math.atan2(-dir.y, -dir.x)) / 2;
-      plateDataText(ctx, fmtAngle(pTrue), cx - 8, starY + ar * 0.75,
-        { size: size + 0.5, weight: 700, align: 'right' });
-      plateText(ctx, 'STAR', cx - starR - 6, starY, { size, align: 'right' });
+      // with the star pulled right down to the ground there is no room
+      // between it and the GP: its angle and name wait until it lifts off
+      if (cy - R - starY > (compact ? 44 : 54)) {
+        plateDataText(ctx, fmtAngle(pTrue), cx - 8, starY + ar * 0.75,
+          { size: size + 0.5, weight: 700, align: 'right' });
+        plateText(ctx, 'STAR', cx - starR - 6, starY, { size, align: 'right' });
+      }
     } else if (!onPage) {
       const mx = (gpEnd.x + youEnd.x) / 2;
       const text = compact ? `STAR ${fmtDist(D)} UP` : `TO THE STAR, ${fmtDist(D)} OFF THE PAGE`;
@@ -172,7 +176,20 @@
     }
     ctx.save(); ctx.strokeStyle = PLATE.ink; ctx.lineWidth = 1.3; ctx.beginPath();
     ctx.arc(you.x, you.y, compact ? 4.4 : 5.4, 0, TAU); ctx.stroke(); ctx.restore();
-    plateText(ctx, 'STAR’S GP', gp.x - 8, gp.y - 12, { size, align: 'right' });
+    // the GP's name stands up and to the left of the GP, and steps further up
+    // when your altitude's figures come over to that side
+    {
+      const gw = plateTextWidth(ctx, 'STAR’S GP', { size });
+      const ax = you.x + Math.cos(am) * ar, ay = you.y + Math.sin(am) * ar;
+      const lh = plateSize(size) * 1.3;
+      // the star's own name and angle, when they are shown just above
+      const starShown = onPage && pDeg > 1.5 && cy - R - starY > (compact ? 44 : 54);
+      const starAngleY = starY + Math.min(compact ? 26 : 34, (cy - R - starY) * 0.5) * 0.75;
+      const near = dy => (ax - hw - 4 < gp.x - 8 && ax + hw + 4 > gp.x - 8 - gw && Math.abs(ay - (gp.y + dy)) < lh)
+        || (starShown && (Math.abs(starAngleY - (gp.y + dy)) < lh || Math.abs(starY - (gp.y + dy)) < lh));
+      const dy = [-12, -27, -42, -57].find(v => !near(v)) ?? -12;
+      plateText(ctx, 'STAR’S GP', gp.x - 8, gp.y + dy, { size, align: 'right' });
+    }
     plateText(ctx, 'YOU · DRAG', you.x + 14, you.y - 12, { size, weight: 700 });
 
   }

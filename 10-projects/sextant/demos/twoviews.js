@@ -382,6 +382,8 @@ function drawSextantPlate(ctx, w, h, {
   }
   starGlyph(ctx, star.x, star.y, starR, ink);
   // the angle it is turned through, from the horizontal at the index mirror
+  // (its figures stay where they are; the names below keep clear of them)
+  let readBox = null;
   {
     const Rd = R * (compact ? 0.5 : 0.44);
     const rp = (a, r) => ({ x: Pv.x + Math.cos(a * D2R) * r, y: Pv.y - Math.sin(a * D2R) * r });
@@ -408,6 +410,7 @@ function drawSextantPlate(ctx, w, h, {
     ctx.fillRect(q.x - tw / 2 - 3, q.y - ds * 0.65, tw + 6, ds * 1.3);
     ctx.restore();
     plateDataText(ctx, text, q.x, q.y, { size: ds, weight: 700, align: 'center' });
+    readBox = { x: q.x - tw / 2 - 4, y: q.y - plateSize(ds) * 0.6, w: tw + 8, h: plateSize(ds) * 1.2 };
   }
 
 
@@ -456,11 +459,25 @@ function drawSextantPlate(ctx, w, h, {
     ctx.save(); ctx.fillStyle = PLATE.paper; ctx.fillRect(x0 - 3, y - opts.size * 0.75, tw + 6, opts.size * 1.5); ctx.restore();
     plateText(ctx, text, x, y, opts);
   };
+  // the boxes names and figures hold, so the two names that move with the
+  // arm (the line of sight's and the star's) can each take a seat clear of them
+  const boxOf = (text, x, y, opts) => {
+    const tw = plateTextWidth(ctx, text, opts), bh = plateSize(opts.size) * 1.2;
+    const x0 = opts.align === 'right' ? x - tw : opts.align === 'center' ? x - tw / 2 : x;
+    return { x: x0 - 3, y: y - bh / 2, w: tw + 6, h: bh };
+  };
+  const hits = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const taken = readBox ? [readBox] : [];
+  const offPage = b => b.x < pad - 2 || b.x + b.w > w - pad + 2 || b.y < pad + plateSize(lsize) || b.y + b.h > h - 2;
+  const segGap = (p, a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y, t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
+  };
   const leader = (target, lx, ly, text, align = 'left', weight = 500) => {
     plateLeader(ctx, target, { x: lx + (align === 'left' ? -4 : 4), y: ly }, { head: 3.2 });
     label(text, lx, ly, { size: lsize, weight, align });
+    taken.push(boxOf(text, lx, ly, { size: lsize, weight, align }));
   };
-  plateText(ctx, starName, star.x, star.y - starR - 8, { size: lsize + 0.5, weight: 600, align: 'center' });
   const imTop = im.a.y < im.b.y ? im.a : im.b;
   leader(imTop, Pv.x - R * (compact ? 0.3 : 0.36), Pv.y - R * 0.3, 'INDEX MIRROR', 'right');
   const hmTop = hm.a.y < hm.b.y ? hm.a : hm.b;
@@ -482,20 +499,58 @@ function drawSextantPlate(ctx, w, h, {
     plateText(ctx, 'EYE', ex - er * 1.9 - 6, HM.y, { size: lsize, align: 'right' });
   }
   label('HORIZON', w - pad, hy - 10, { size: lsize, align: 'right' });
+  taken.push(boxOf('HORIZON', w - pad, hy - 10, { size: lsize, align: 'right' }));
+  // the star's name: over the star, or beside or under it when something
+  // else stands there
+  {
+    const opts = { size: lsize + 0.5, weight: 600 };
+    const seats = [
+      { x: star.x, y: star.y - starR - 8, align: 'center' },
+      { x: star.x + starR + 6, y: star.y, align: 'left' },
+      { x: star.x, y: star.y + starR + 9, align: 'center' },
+      { x: star.x - starR - 6, y: star.y, align: 'right' },
+      { x: star.x + starR + 3, y: star.y + starR + 7, align: 'left' },
+      { x: star.x + starR + 3, y: star.y - starR - 7, align: 'left' },
+      { x: star.x, y: star.y - starR - 24, align: 'center' },
+      { x: star.x + starR + 22, y: star.y, align: 'left' },
+    ].map(c => ({ ...c, box: boxOf(starName, c.x, c.y, { ...opts, align: c.align }) }));
+    const lines = [[Pv, outEnd], [Pv, star]];
+    const free = b => !offPage(b) && !taken.some(o => hits(b, o))
+      && lines.every(([a, e]) => [0, 0.5, 1].every(f => segGap({ x: b.x + b.w * f, y: b.y + b.h / 2 }, a, e) > b.h / 2 + 1));
+    const seat = seats.find(c => free(c.box)) || seats[0];
+    plateText(ctx, starName, seat.x, seat.y, { ...opts, align: seat.align });
+    taken.push(seat.box);
+  }
   // the starlight, named along its way in
   // the turned line of sight, named along its way out
   {
     // on the side away from the star, so the two never crowd each other
-    const along = R * 0.5 + (outLen - R * 0.5) * 0.45;
-    const m = { x: Pv.x + od.x * along, y: Pv.y + od.y * along };
     const nrm = { x: od.y, y: -od.x };
     const above = !steady && hs >= starAlt;
-    const sg = above ? 1 : -1;
-    const q = { x: m.x + nrm.x * 10 * sg, y: m.y + nrm.y * 10 * sg };
-    // kept inside the drawing's edges
+    const sg0 = above ? 1 : -1;
     const lw = plateTextWidth(ctx, 'LINE OF SIGHT', { size: lsize });
-    const lx = q.x < m.x ? Math.max(q.x, pad + lw) : Math.min(q.x, w - pad - lw);
-    label('LINE OF SIGHT', lx, q.y, { size: lsize, align: (q.x < m.x) ? 'right' : 'left' });
+    const starBox = { x: star.x - starR - 3, y: star.y - starR - 3, w: starR * 2 + 6, h: starR * 2 + 6 };
+    // seats along the line, on either side of it; the first one clear of the
+    // other names, the reading and the star
+    const seats = [];
+    for (const [f, off] of [[0.45, 10], [0.68, 10], [0.24, 10], [0.45, 24], [0.1, 12], [0.24, 26]]) for (const sg of [sg0, -sg0]) {
+      const along = R * 0.5 + (outLen - R * 0.5) * f;
+      const m = { x: Pv.x + od.x * along, y: Pv.y + od.y * along };
+      const q = { x: m.x + nrm.x * off * sg, y: m.y + nrm.y * off * sg };
+      // kept inside the drawing's edges
+      const lx = q.x < m.x ? Math.max(q.x, pad + lw) : Math.min(q.x, w - pad - lw);
+      const align = q.x < m.x ? 'right' : 'left';
+      seats.push({ x: lx, y: q.y, align, box: boxOf('LINE OF SIGHT', lx, q.y, { size: lsize, align }) });
+    }
+    // with a little air round it
+    const grown = b => ({ x: b.x - 3, y: b.y - 3, w: b.w + 6, h: b.h + 6 });
+    const free = b => !offPage(b) && !hits(b, starBox) && !taken.some(o => hits(grown(b), o));
+    // with nowhere clear (the line run up short against the top), it goes unnamed
+    const seat = seats.find(c => free(c.box));
+    if (seat) {
+      label('LINE OF SIGHT', seat.x, seat.y, { size: lsize, align: seat.align });
+      taken.push(seat.box);
+    }
   }
   // under the arm, but held clear of the scale's end figures
   const armLab = at(clamp(hs, 20, 100), R * 1.07 + (compact ? 26 : 38));

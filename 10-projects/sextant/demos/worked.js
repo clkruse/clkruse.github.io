@@ -261,12 +261,17 @@
     },
   });
 
+  // the boxes this frame's globe labels hold, so a later one can keep clear
+  const held = [];
   // a step number in its circle, then a figure, on a paper ground
   function tag(ctx, n, text, x, y, { size = 9, align = 'center', alpha = 1 } = {}) {
     const r = size * 0.68, gap = 4;
     const tw = plateTextWidth(ctx, text, { size, weight: 700, font: PLATE.dataFont, uppercase: false, tracking: 0 });
     const w = (n ? r * 2 + gap : 0) + tw;
-    const left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    // kept on the page when the globe is turned to put it at the limb
+    const cw = ctx.canvas.clientWidth || Infinity;
+    const left = clamp(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, 6, Math.max(6, cw - 6 - w));
+    held.push({ x: left - 3, y: y - r - 2, w: w + 6, h: r * 2 + 4 });
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.fillStyle = PLATE.paper;
@@ -413,6 +418,7 @@
     ctx.restore();
 
     const along = (lat, lon0, lon1, n = 48) => Array.from({ length: n + 1 }, (_, i) => pr(lat, lon0 + (lon1 - lon0) * i / n));
+    held.length = 0;
     const meridian = (lon, lat0, lat1, n = 24) => Array.from({ length: n + 1 }, (_, i) => pr(lat0 + (lat1 - lat0) * i / n, lon));
     const front = (pts, opts) => strokePlateHemisphere(ctx, pts, true, opts);
     const ringPts = (c, z) => Array.from({ length: 181 }, (_, i) => { const q = destPoint(c.lat, c.lon, z, i * 2); return pr(q.lat, q.lon); });
@@ -428,12 +434,20 @@
     const past = n => faded(n === s ? 1 : s === LAST ? 0 : 0.35);
     // a label beside a mark, on the side away from the globe's middle unless
     // that side would run off the canvas
+    // and clear of the labels already set down, under the mark if need be
     const side = (text, q, opts) => {
-      const tw = plateTextWidth(ctx, text, opts);
-      let right = q.x >= cx;
-      if (right && q.x + 7 + tw > w - 4) right = false;
-      if (!right && q.x - 7 - tw < 4) right = true;
-      M.backedText(ctx, text, right ? q.x + 7 : q.x - 7, q.y - 9, { ...opts, align: right ? 'left' : 'right' });
+      const tw = plateTextWidth(ctx, text, opts), th = plateSize(opts.size) * 1.25;
+      const pref = q.x >= cx;
+      const seats = [];
+      for (const dy of [-9, 11, -22, 24]) for (const right of [pref, !pref]) {
+        const x = right ? q.x + 7 : q.x - 7;
+        seats.push({ x, y: q.y + dy, right, box: { x: (right ? x : x - tw) - 3, y: q.y + dy - th / 2, w: tw + 6, h: th } });
+      }
+      const onPage = c => c.box.x >= 4 && c.box.x + c.box.w <= w - 4;
+      const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      const seat = seats.find(c => onPage(c) && !held.some(o => hit(c.box, o))) || seats.find(onPage) || seats[0];
+      M.backedText(ctx, text, seat.x, seat.y, { ...opts, align: seat.right ? 'left' : 'right' });
+      held.push(seat.box);
     };
 
     // Greenwich, the zero the almanac counts from

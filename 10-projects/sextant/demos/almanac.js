@@ -196,10 +196,15 @@
     ctx.strokeRect(x0, mapTop, W, mapBot - mapTop); ctx.restore();
     plateText(ctx, 'THE GROUND · SLIDES EAST', x0, mapBot + (compact ? 12 : 14), { size: size - 0.5, weight: 700 });
     // the ground's longitude scale under the map
+    // where the scale is tight, Greenwich's neighbours give it their room
+    const tickOpts = { size: size - 1.5 };
+    const tight = Math.abs(xOf(30) - xOf(0)) < plateTextWidth(ctx, 'GREENWICH', { ...tickOpts, weight: 700 }) / 2
+      + plateTextWidth(ctx, '30° W', tickOpts) / 2 + 7;
     for (let L = -720; L <= 360; L += 30) {
       const x = xOf(L);
       if (x < x0 + 14 || x > x0 + W - 14) continue;
       const ll = (((L + 540) % 360) + 360) % 360 - 180;
+      if (tight && Math.abs(ll) === 30) continue;
       if (!compact || ll % 60 === 0) {
         plateText(ctx, ll === 0 ? 'GREENWICH' : `${Math.abs(ll)}° ${ll < 0 ? 'W' : 'E'}`, x, mapBot + (compact ? 24 : 28),
           { size: size - 1.5, align: 'center', weight: ll === 0 ? 700 : 500 });

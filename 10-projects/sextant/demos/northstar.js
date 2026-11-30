@@ -262,6 +262,8 @@
     if (visible) reserveSegment(youRay, you);
     reserveSegment(gpRay, gp);
     labels.reserve({ x: star.x - starR - 3, y: star.y - starR - 3, w: starR * 2 + 6, h: starR * 2 + 6 });
+    // the head of your arrow toward Polaris
+    if (visible) labels.reserve({ x: youRay.x - 5, y: youRay.y - 5, w: 10, h: 10 });
     // the globe outline itself
     for (let t = Math.PI; t <= TAU; t += 0.05) {
       labels.reserve({ x: cx + Math.cos(t) * R - 2, y: cy + Math.sin(t) * R - 2, w: 4, h: 4 }, 1);
@@ -361,7 +363,7 @@
     // the observer label hunts outward around the observer for clear space
     const youCandidates = [];
     // (the last turns face into the hemisphere, which has room to spare)
-    for (const r of [14, 22, 32]) {
+    for (const r of [14, 22, 32, 44]) {
       for (const turn of [0.9, 1.6, 0.35, 2.2, 2.6, 3.0]) {
         const t = a + side * turn;
         const ex = Math.cos(t), ey = Math.sin(t);
@@ -371,6 +373,9 @@
         });
       }
     }
+    // you are named first, so a city's name gives way to yours, not yours to it
+    labels.place('YOU · DRAG', you, youCandidates,
+      { size, weight: 700, backed: false, leader: false });
     // each city named beside its tick: outside the rim where there is room,
     // otherwise just inside it
     for (const c of cityPts) {
@@ -380,11 +385,10 @@
       const cand = [];
       for (const r of [12, 18]) cand.push({ x: c.at.x + c.ux * r, y: c.at.y + c.uy * r - (c.deg === 0 ? 10 : 0), align: outA });
       for (const r of [12, 18]) cand.push({ x: c.at.x - c.ux * r, y: c.at.y - c.uy * r - (c.deg === 0 ? 10 : 0), align: inA });
-      labels.place(text, c.at, cand, { size: compact ? 7 : 7.5, weight: 600, leader: false, backed: false });
+      for (const r of [28, 40]) cand.push({ x: c.at.x + c.ux * r, y: c.at.y + c.uy * r - (c.deg === 0 ? 10 : 0), align: outA });
+      // with you standing on it and no seat free, a city's name steps out
+      labels.place(text, c.at, cand, { size: compact ? 7 : 7.5, weight: 600, leader: false, backed: false, fallback: 'hide' });
     }
-    const youText = 'YOU · DRAG';
-    labels.place(youText, you, youCandidates,
-      { size, weight: 700, backed: false, leader: false });
     // your line aims at the same star as the GP's, far off the top of the page
     if (visible && !atGp) {
       // named at the tip of your short arrow
