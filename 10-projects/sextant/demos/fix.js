@@ -195,7 +195,9 @@
     plateAltitudeInstrument(detail, {
       title: 'YOUR SIGHTS', sights, aim,
     });
-    thirdButton.hidden = !ints;
+    // greyed out, never removed: taking it out of the row moved the figure
+    // under the finger that was dragging it
+    thirdButton.disabled = !ints;
   }
 
   // the steps above the figure quote its numbers; keep them in step
