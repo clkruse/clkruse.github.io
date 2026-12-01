@@ -1,36 +1,50 @@
 'use strict';
-/* §9 worked example: two sights at 05:16:24 UTC on 19 August 2026, the
-   moment Figure 7-1 opens on, built on a globe in five steps: ① the two
-   sights, ② Aries's longitude from Greenwich, ③ each star's offset from
-   Aries to its ground position, ④ Vega's ring, ⑤ Arcturus's ring and the
-   fix. Each step's text (#worked-stages in the page) shows under the
-   globe, one step at a time.
-   Vega's numbers are the printed 2026 almanac values the sight story uses
-   (story.js). Arcturus's offset and latitude are the USNO celestial
-   navigation service's for the same moment; its altitude is the one seen
-   from the fix, which sits on Vega's ring 3′ from the story's assumed
-   position. Uses the plate globe helpers from globes.js. */
+/* §8 worked example: two sights on 19 August 2026, built on a globe in
+   five steps: ① the two sights, ② Aries's longitude from Greenwich, ③ each
+   star's offset from Aries to its ground position, ④ Vega's ring,
+   ⑤ Arcturus's ring and the fix. Each step's text (#worked-stages in the
+   page) shows under the globe, one step at a time.
+   A clock runs while the sights are taken, from 05:16:24 UTC (the moment
+   Figure 7-1 opens on). The stars move with it, and each sight is stamped
+   with its own time, so each star gets its own Aries and ground position.
+   Aries on the hour and the stars' offsets and latitudes are the 2026
+   almanac's (Vega's as in story.js; Arcturus's from the USNO celestial
+   navigation service). Every altitude is the one seen from the fix at that
+   second. Uses the plate globe helpers from globes.js. */
 
 (function demoWorked() {
   const M = MOTION;
-  const d = createDemo('demo-worked', { aspect: 1.55, maxH: 540, compactAspect: 0.78, compactMaxH: 560, draw });
+  // on a page too narrow for the margin, the caption (and the eyepiece it
+  // would hold) sits far below, under the step's text and the form. There
+  // the eyepiece goes in the figure, to the left of the sextant, beside
+  // the eye that looks through it
+  const stacked = () => window.innerWidth <= 720;
+  // the step on show (0 until the first draw)
+  let shown = 0;
+  const d = createDemo('demo-worked', {
+    aspect: { valueOf: () => (stacked() ? 1.4 : 1.55) }, maxH: 540,
+    // on a phone the sextant and its eyepiece need less height than the
+    // globe, so step 1's figure is shorter
+    compactAspect: { valueOf: () => (shown <= 1 ? 1.06 : 0.78) }, compactMaxH: 560, draw,
+  });
 
   const DM = (deg, min) => deg + min / 60;
-  const ARIES = DM(46, 40.7);                     // west of Greenwich
   const STARS = [
-    { name: 'VEGA', offset: DM(80, 32.1), lat: DM(38, 48.6), alt: DM(42, 30.1), dimLat: -10 },
-    { name: 'ARCTURUS', offset: DM(145, 46.8), lat: DM(19, 2.8), alt: DM(37, 5.3), dimLat: -19 },
+    { name: 'VEGA', offset: DM(80, 32.1), lat: DM(38, 48.6), dimLat: -10 },
+    { name: 'ARCTURUS', offset: DM(145, 46.8), lat: DM(19, 2.8), dimLat: -19 },
   ];
-  STARS.forEach(s => { s.lon = -(ARIES + s.offset); s.z = 90 - s.alt; });
   const FIX = { lat: -DM(5, 44.6), lon: -DM(144, 59.0) };
   const FAR = { lat: DM(71, 51.7), lon: DM(162, 2.8) };
 
   const STEPS = [
     { tab: 'SIGHTS', short: 'SIGHTS', view: { lat: 8, lon: -150 }, lines: [] },
     { tab: 'ARIES', short: 'ARIES', view: { lat: 16, lon: -24 },
-      lines: ['ARIES · 42° 34.0′ W + 4° 06.7′ = 46° 40.7′ W'] },
+      lines: () => STARS.map((st, i) => {
+        const a = ariesAt(timeOf(i));
+        return `ARIES, ${st.name} · ${fmtT(a.hour)} + ${fmtT(a.inc)} = ${fmtT(a.total)} W`;
+      }) },
     { tab: 'THE STARS', short: 'STARS', view: { lat: 18, lon: -118 },
-      lines: ['VEGA’S GP · 38° 48.6′ N, 127° 12.8′ W', 'ARCTURUS’S GP · 19° 02.8′ N, 167° 32.5′ E'] },
+      lines: () => STARS.map(st => `${st.name}’S GP · ${latLon(st)}`) },
     { tab: 'VEGA’S RING', short: 'VEGA', view: { lat: 14, lon: -136 },
       lines: () => [`VEGA’S RING · 90° − ${fmtT(altT(0))} = ${fmtT(54000 - altT(0))}`] },
     { tab: 'THE FIX', short: 'FIX', view: { lat: 18, lon: -155 },
@@ -55,7 +69,11 @@
   // on the almanac's exact figure (a real sextant's micrometer drum does
   // that last bit). Until a sight is taken, the later steps use the true
   // altitudes.
-  const sight = { cur: 0, hs: [15, 15], taken: [null, null] };
+  // on[i]: the arm has settled on the star and follows it as it moves.
+  // open[i]: the arm has moved since that star's sight was last taken, so
+  // the clock runs and the button reads Take sight
+  const sight = { cur: 0, hs: [15, 15], on: [false, false], open: [true, true], taken: [null, null] };
+  d.sight = sight;
   const SNAP = 0.1;
   // angles in tenths of an arcminute, so the sheets' sums come out exact
   const T = v => Math.round(v * 600);
@@ -64,7 +82,30 @@
     return `${deg}° ${((t - deg * 600) / 10).toFixed(1).padStart(4, '0')}′`;
   };
   const fmtDM = v => fmtT(T(v));
-  const altT = i => T(sight.taken[i] ?? STARS[i].alt);
+  // the clock: seconds past 05:00 UTC. Aries on the hour is the almanac's
+  // printed column; the movement since the hour is its increments table's,
+  // to the tenth of a minute it prints
+  const T0 = 16 * 60 + 24, T_MAX = 4 * 3600 - 1;
+  const HOURLY = [DM(42, 34.0), DM(57, 36.5), DM(72, 38.9), DM(87, 41.4)].map(T);
+  const incT = sec => Math.round(sec * 15.04107 / 6);
+  const ariesAt = t => {
+    const hour = HOURLY[Math.floor(t / 3600)], inc = incT(t % 3600);
+    return { hour, inc, total: hour + inc };
+  };
+  const hms = t => [5 + Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':');
+  const clock = { t: T0, last: null };
+  const lonAt = (i, t) => -((ariesAt(t).total + T(STARS[i].offset)) / 600);
+  // a star's altitude from where you really are, at second t
+  const trueAlt = (i, t) => {
+    const a = FIX.lat * D2R, b = STARS[i].lat * D2R, dl = (FIX.lon - lonAt(i, t)) * D2R;
+    return T(Math.asin(Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos(dl)) * R2D) / 600;
+  };
+  // the second a star is seen at: now, or frozen at its sight once taken
+  const viewT = i => (sight.open[i] || !sight.taken[i] ? Math.floor(clock.t) : sight.taken[i].t);
+  const starNow = i => trueAlt(i, viewT(i));
+  // until a sight is taken, the later steps use a true one at the start
+  const timeOf = i => (sight.taken[i] ? sight.taken[i].t : T0);
+  const altT = i => T(sight.taken[i] ? sight.taken[i].alt : trueAlt(i, T0));
   const zOf = i => (54000 - altT(i)) / 600;
   const latLon = p => `${fmtDM(Math.abs(p.lat))} ${p.lat < 0 ? 'S' : 'N'}, ${fmtDM(Math.abs(p.lon))} ${p.lon < 0 ? 'W' : 'E'}`;
 
@@ -98,7 +139,39 @@
     const slot = el.querySelector('.hem');
     el.innerHTML = angHTML(t, hem !== undefined ? hem : slot ? slot.textContent : null);
   });
+  const wrapEast = lw => `<span class="ang">${angHTML(216000 - lw, 'E')}</span>`;
+  const hourRows = [...document.querySelectorAll('#worked-stages [data-alm="hours"] tr')];
+  const incBody = document.querySelector('#worked-stages [data-alm="inc"]');
   const update = () => {
+    STARS.forEach((st, i) => {
+      const t = timeOf(i), a = ariesAt(t), lw = a.total + T(st.offset);
+      st.aries = a.total / 600;
+      st.lon = ((-lw / 600 + 540) % 360) - 180;
+      cells(`time${i}`).forEach(el => {
+        el.textContent = hms(t);
+        const td = el.closest('td');
+        if (td && td.hasAttribute('data-pending')) td.classList.toggle('pending', sight.taken[i] === null);
+      });
+      setAng(`hr${i}`, a.hour);
+      setAng(`inc${i}`, a.inc);
+      setAng(`ar${i}`, a.total);
+      setAng(`lw${i}`, lw);
+      cells(`we${i}`).forEach(el => { el.innerHTML = lw > 108000 ? wrapEast(lw) : ''; });
+    });
+    const lw1 = ariesAt(timeOf(1)).total + T(STARS[1].offset);
+    cells('wrap').forEach(el => { el.textContent = `360° − ${fmtT(lw1)} = ${fmtT(216000 - lw1)} E`; });
+    // the almanac excerpts: the hour looked up, and the increments table's
+    // rows around each sight's minutes and seconds
+    const hours = new Set([0, 1].map(i => 5 + Math.floor(timeOf(i) / 3600)));
+    hourRows.forEach(tr => { if (tr.cells.length === 2) tr.classList.toggle('hit', hours.has(+tr.cells[0].textContent)); });
+    if (incBody) {
+      const hits = [...new Set([0, 1].map(i => timeOf(i) % 3600))].sort((a, b) => a - b);
+      const rows = [...new Set(hits.flatMap(v => [v - 1, v, v + 1]))].filter(v => v >= 0 && v < 3600).sort((a, b) => a - b);
+      const dots = '<tr class="dots"><td colspan="2">···</td></tr>';
+      const two = v => String(v).padStart(2, '0');
+      incBody.innerHTML = dots + rows.map((v, k) => (k && v - rows[k - 1] > 1 ? dots : '')
+        + `<tr${hits.includes(v) ? ' class="hit"' : ''}><td>${two(Math.floor(v / 60))}<sup>m</sup> ${two(v % 60)}<sup>s</sup></td><td>${fmtT(incT(v))}</td></tr>`).join('') + dots;
+    }
     [you, far] = crossings();
     missNM = globeAngularDistance(you, FIX) * 60;
     document.querySelectorAll('#worked-stages [data-sight]').forEach(td => {
@@ -121,14 +194,21 @@
   };
   update();
   const setArm = (a, { stepped = false } = {}) => {
-    const st = STARS[sight.cur], was = sight.hs[sight.cur];
+    const i = sight.cur, was = sight.hs[i];
+    // moving the arm opens the sight again: the clock runs on from now
+    sight.open[i] = true;
+    const alt = starNow(i);
     a = clamp(a, 0, 120);
     // a drag settles on the star near it; a key press stops on it in passing
-    const onStar = stepped ? (was < st.alt) !== (a < st.alt) || a === st.alt : Math.abs(a - st.alt) < SNAP;
-    if (onStar) a = st.alt;
+    const onStar = stepped ? (was < alt) !== (a < alt) || a === alt : Math.abs(a - alt) < SNAP;
+    if (onStar) a = alt;
     else a = Math.round(a * 60) / 60;
-    sight.hs[sight.cur] = a;
+    sight.hs[i] = a;
+    // once on the star the arm follows it, as a navigator keeps it on the
+    // horizon until the moment of the sight
+    sight.on[i] = onStar;
     buttons();
+    wake();
   };
   // in step 1, Next takes the sight in view, then moves to the next star;
   // Back returns to Vega to take it again
@@ -136,11 +216,14 @@
     if (step.v === 1 && sight.cur === 1) { sight.cur = 0; buttons(); return; }
     step.set(step.v - 1, { emit: true });
   });
-  const taking = () => shown === 1 && sight.taken[sight.cur] !== sight.hs[sight.cur];
+  const taking = () => shown === 1 && sight.open[sight.cur];
+  d.animating = taking;
   const next = addButton(d, 'Next', () => {
     if (taking()) {
       if (!sx || !sx.starSeen) return;
-      sight.taken[sight.cur] = sight.hs[sight.cur];
+      // the sight: the altitude on the arm and the second on the clock
+      sight.taken[sight.cur] = { alt: sight.hs[sight.cur], t: Math.floor(clock.t) };
+      sight.open[sight.cur] = false;
       update();
       if (sight.cur === 0) sight.cur = 1;
       buttons();
@@ -174,7 +257,7 @@
     form.className = 'sight-form';
     form.setAttribute('role', 'group');
     form.setAttribute('aria-label', 'Sight reduction form');
-    form.innerHTML = '<header><span>Sight reduction form</span><span>19 Aug 2026 · 05:16:24 UTC</span></header><div class="form-grid"></div>';
+    form.innerHTML = '<header><span>Sight reduction form</span><span>19 Aug 2026</span></header><div class="form-grid"></div>';
     const grid = form.querySelector('.form-grid');
     stages.forEach(stage => {
       const sheet = stage.querySelector('.sheet');
@@ -193,10 +276,11 @@
     cell.classList.toggle('now', +cell.dataset.stage === n);
   });
   fillForm(1);
-  let shown = 0;
   const showStage = n => {
     if (n === shown) return;
+    const resize = (shown <= 1) !== (n <= 1);
     shown = n;
+    if (resize) d.refit?.();
     stages.forEach(el => { el.hidden = +el.dataset.stage !== n; });
     fillForm(n);
     // a finger on the sextant's arm drags it; on the globe, a sideways
@@ -211,7 +295,7 @@
   let geo = null;
   // the sextant's geometry, in its own frame under the tabs (sx.top down)
   let sx = null;
-  const local = p => ({ x: p.x, y: p.y - sx.top });
+  const local = p => ({ x: p.x - (sx.left || 0), y: p.y - sx.top });
   const angleAt = p => {
     let a = Math.atan2(p.y - sx.Pv.y, p.x - sx.Pv.x) - sx.phi0;
     while (a > Math.PI) a -= TAU;
@@ -304,7 +388,7 @@
     // (on a phone, step 1 draws its eyepiece in the figure instead)
     if (detail) detail.canvas.hidden = s === 1 && Boolean(sx && sx.eye);
     if (detail && s === 1 && sx && !sx.eye) {
-      drawSextantEyepiece(ctx, sx, { hs: sight.hs[sight.cur], starAlt: STARS[sight.cur].alt });
+      drawSextantEyepiece(ctx, sx, { hs: sight.hs[sight.cur], starAlt: starNow(sight.cur) });
     }
     if (detail && s > 1) {
       const block = (name, value) => {
@@ -328,7 +412,7 @@
     }
   }
 
-  function draw(ctx, w, h) {
+  function draw(ctx, w, h, t) {
     ctx.fillStyle = PLATE.paper; ctx.fillRect(0, 0, w, h);
     const compact = w < 500, size = compact ? 8 : 9, pad = compact ? 10 : 16;
     const s = Math.round(step.v);
@@ -339,7 +423,7 @@
     const cell = (w - pad * 2) / LAST;
     STEPS.forEach((st, i) => {
       const n = i + 1, cx = pad + cell * (i + 0.5), cur = n === s;
-      const label = compact ? st.short : st.tab;
+      const label = w < 600 ? st.short : st.tab;
       const r = compact ? 6 : 6.5;
       const tw = plateTextWidth(ctx, label, { size, weight: cur ? 700 : 500 });
       const x0 = cx - (r * 2 + 5 + tw) / 2;
@@ -374,23 +458,43 @@
     });
 
     // ① the sextant, in its own frame under the tabs
+    if (s !== 1) clock.last = null;
     if (s === 1) {
-      const st = STARS[sight.cur], hs = sight.hs[sight.cur];
-      const fTop = tabY + (compact ? 14 : 20);
-      // on a phone the caption sits far below, so the eyepiece goes in the
-      // room under the sextant
-      const eyeH = compact ? 138 : 0;
+      const i = sight.cur, st = STARS[i];
+      // the clock runs while a sight is open, and the arm, once on the
+      // star, follows it
+      if (sight.open[i]) clock.t = Math.min(T_MAX, clock.t + Math.max(0, t - (clock.last ?? t)));
+      clock.last = t;
+      const starAlt = starNow(i);
+      if (sight.open[i] && sight.on[i]) sight.hs[i] = starAlt;
+      const hs = sight.hs[i];
+      // on a phone the narrow sextant leaves room under it: set the pair
+      // lower, toward the middle of the figure
+      const plateH = compact ? Math.min(h - tabY - 18, Math.round(w * 0.82)) : h - tabY - 28;
+      const fTop = tabY + (compact ? 14 : 20) + (compact ? Math.round((h - tabY - 18 - plateH) * 0.4) : 0);
+      // (see stacked, above) the eyepiece goes in a column left of the sextant
+      const inFigure = compact || stacked();
+      const eyeW = !inFigure ? 0 : compact ? Math.round(w * 0.31) : 168;
+      const eyeH = Math.round(eyeW * 1.12);
       ctx.save();
-      ctx.translate(0, fTop);
-      sx = drawSextantPlate(ctx, w, h - fTop - (compact ? 4 : 8) - eyeH, {
-        hs, starAlt: st.alt, starName: st.name, fmt: fmtDM, k: sx && sx.k, steady: true,
+      ctx.translate(eyeW, fTop);
+      sx = drawSextantPlate(ctx, w - eyeW, plateH, {
+        hs, starAlt, starName: st.name, fmt: fmtDM, k: sx && sx.k, steady: true,
         title: `SIGHT ${sight.cur + 1} OF 2 · ${st.name}`,
       });
       ctx.restore();
       sx.top = fTop;
-      sx.eye = compact
-        ? drawSextantEyepiece(ctx, sx, { hs, starAlt: st.alt, into: { x: w / 2 - 66, y: h - 4 - eyeH, w: 132, h: eyeH } })
+      sx.left = eyeW;
+      sx.eye = inFigure
+        ? drawSextantEyepiece(ctx, sx, { hs, starAlt, into: { x: compact ? 2 : 6, y: fTop + Math.max(0, (plateH - eyeH) / 2 - (compact ? 0 : 10)), w: eyeW, h: eyeH } })
         : null;
+      // the chronometer, in the corner: running, or stopped at the sight
+      {
+        const cs = compact ? 12 : 15, x = w - pad, y = h - pad - (compact ? 8 : 12);
+        plateText(ctx, sight.open[i] ? 'TIME · UTC' : 'TIME OF SIGHT · UTC', x, y - plateSize(cs) * 0.95,
+          { size: compact ? 6.5 : 7.5, weight: 600, align: 'right' });
+        plateDataText(ctx, hms(viewT(i)), x, y, { size: cs, weight: 700, align: 'right' });
+      }
       buttons();
       drawCaption(ctx, s);
       return;
@@ -450,6 +554,9 @@
       held.push(seat.box);
     };
 
+    // Aries is drawn where it was at Vega's sight; at Arcturus's it is a
+    // few minutes of arc on, too little to show at this scale
+    const ARIES = STARS[0].aries;
     // Greenwich, the zero the almanac counts from
     if (s >= 2) {
       front(meridian(0, -70, 75), { weight: 0.8 });
@@ -459,7 +566,7 @@
       past(2)(() => {
         dim(along(-2, 0, -ARIES), compact ? 0.9 : 1.1);
         const m = pr(-2, -ARIES / 2);
-        if (m.front) tag(ctx, 2, '46° 40.7′', m.x, m.y + (compact ? 11 : 13), { size: compact ? 8.5 : 9.5 });
+        if (m.front) tag(ctx, 2, fmtDM(ARIES), m.x, m.y + (compact ? 11 : 13), { size: compact ? 8.5 : 9.5 });
       });
     }
     const aq = pr(0, -ARIES);
@@ -475,7 +582,7 @@
         front(meridian(-ARIES, 0, STARS[1].dimLat - 2), { kind: 'construction', weight: 0.6 });
         STARS.forEach(st => {
           front(meridian(st.lon, st.lat, st.dimLat - 2), { kind: 'construction', weight: 0.6 });
-          const pts = along(st.dimLat, -ARIES, st.lon);
+          const pts = along(st.dimLat, -ARIES, st.lon - (st.lon > 0 ? 360 : 0));
           dim(pts, compact ? 0.8 : 0.95);
           const m = pts[Math.round(pts.length / 2)];
           if (m.front) tag(ctx, 3, `${Math.floor(st.offset)}° ${((st.offset % 1) * 60).toFixed(1).padStart(4, '0')}′`, m.x, m.y,

@@ -3,7 +3,7 @@ How to use a sextant and the stars to figure out where you are on the Earth
 
 **Section 1: The fundamentals**
 
-**1\. A star has a ground position and altitude**  
+**1\. A star has a ground position and an altitude**  
 Imagine that you are standing at the center of a transparent Earth looking outward at the stars. If you pointed a laser at a star, your ray would draw a straight line that passes through the surface of the Earth at a single point. That point is called the star’s **ground position** or **GP** for short.
 <Figure showing a line from the center of the Earth to a star. Figure caption: If you draw a line between the center of the Earth and a star, it will intersect the surface of the Earth at one point. That point is called the star's ground position.>
 
@@ -12,7 +12,7 @@ Now let’s imagine that you traveled up that laser beam’s path to the star’
 You can describe this star’s position in the sky with an angle. If looking level out at the horizon is 0°, then the flagpole is at a right angle to the horizon and points at 90°. This angle from the horizon to the direction of the star is called a star’s “altitude.”
 <Figure showing the Earth's edge (like an arc of the Earth), a horizon line, a star above, and an observer dot at the star's ground position. You can drag your view angle and see how many degrees it is when pointing directly at the star. Figure caption: The angle between the horizon and the star is called a star's altitude. When you are at the ground position of a star, it will be directly above you at 90°.>
 
-**2\. Finding your position by measuring a star’s altitude**  
+**2\. A star’s altitude helps find your position**  
 How does this fact help us use the stars to find out where on Earth we’re located? One way to find your location would be to find a star that’s directly above you (90°), reference that star’s ground position in a book, and say that you are at the same location as the star’s known ground position.
 
 But what if you don’t happen to be standing right on the ground position of a star? You’re still in luck, so long as you can precisely measure the star’s altitude. Let’s explore how a star’s altitude relates to how close you are to its ground position.
@@ -31,19 +31,19 @@ It's important to note that the altitude of the star is directly related to how 
 This observation is the heart of celestial navigation\.
 If you measure the altitude of a star, it tells you how many degrees from the star’s GP you have traveled. Your distance from the GP is given by a simple rule of 90° - altitude.  
 
-**2.1 An example: Polaris**  
+**2.1 The North Star gives latitude**  
 
 Let's see how this works using the North Star (Polaris). The ground position of Polaris sits almost exactly at the location of the North Pole. If you stand at the North Pole, you'll find Polaris directly overhead. As you travel away, you'll notice that the star moves lower in the sky. This continues until you reach the equator, where the star will be on the horizon. By measuring the altitude of Polaris, you are able to know how far you are from the equator. This is called your "latitude."
 <Figure showing your view of Polaris beside a globe with Polaris above the North Pole, the equator, and you. Drag yourself around the globe to set your latitude; Quito, San Francisco and Oslo are marked on its rim, and pressing one takes you there. Figure title: Find your latitude using Polaris. Figure caption: The ground position of Polaris is the North Pole. As you move around the globe, the star’s altitude always matches your latitude.>
 
-**3\. Rings of position**  
+**3\. A star's altitude gives a ring of positions**  
 
 You now know that measuring the altitude of a star tells you how far away you are from the star’s ground position. But it doesn’t tell you which direction. Suppose you measure the altitude of a star at 60°. That puts you 30° from its ground position (90° \- 60°). In two dimensions, you could either be 30° to the left of the GP or 30° to the right.
 
 In three dimensions, there are even more positions where you can see the star at the same altitude. You can move 30° east or west of the star's ground position, but you can also move 30° north, 30° south, 30° southeast and so on. It turns out that there’s a full ring of positions where the star will appear to be at the same altitude above the horizon.
 
 
-**3\.1 Two rings identify a location**  
+**3\.1 You are located where two rings of position intersect**  
 If measuring the altitude of a star gives a full ring of valid positions, how are we going to use the stars to find our position on the globe? There’s a trick\! We can measure the altitude of more than one star, each of which gives an independent ring of possible positions. The points at which these circles intersect give your location as they represent the only places where you could view both stars at their measured altitudes. 
 
 Let’s give this a try with two stars:
@@ -93,9 +93,9 @@ Astronomers and navigators settled on using a point in the sky called the First 
 
 <Figure 7-1, built: One Aries column, plus one offset per star. A slide rule: the sky's scale holds still with Aries and each star a fixed offset west of it, while a world map slides east beneath. Drag the map east to run the clock; only Aries's longitude changes. A small globe in the caption shows the same moment, with Vega's offset from Aries as an arc on the equator. Under the figure, a data sheet like the worked example's adds Vega's offset to Aries's longitude to give Vega's longitude, with the time in its title>
 
-**8\. A worked example**
+**8\. Work through a full example**
 
-Let's find a position from start to finish. It's 05:16:24 UTC on 19 August 2026, and you're sailing somewhere in the Pacific. You measure two stars, Vega and Arcturus. Follow along in the figure, one step at a time.
+Let's find a position from start to finish. It's just after 05:16 UTC on 19 August 2026, and you're sailing somewhere in the Pacific. You measure two stars, Vega and Arcturus. Follow along in the figure, one step at a time.
 
 <Figure 8-1, built: From two sights to a position. Five steps, driven by Back and Next or the tabs along the top, with each step's text and data sheet shown under the figure one at a time. In step 1 you take both sights yourself with the sextant from Figure 4-2: drag its arm, then the eyepiece, until Vega, then Arcturus, sits on the horizon, and press Take sight. Take sight records whatever the scale reads, right or wrong, and the rings, the fix and the sheets all follow from it; step 5 says how far off a bad sight puts you. The rest build a globe: Aries's longitude from Greenwich, each star's offset from Aries to its ground position, Vega's ring, then Arcturus's ring crossing it at you and at a far point ruled out>
 
