@@ -1180,4 +1180,5 @@ input[type="range"]::-moz-range-thumb {
 }
 .demo-panel .worked-stages { padding: 0 0 var(--half-rhythm); }
 #demo-worked .demo-controls,
+#demo-twostar .demo-controls,
 #demo-almanac .demo-controls { background: var(--paper); }
