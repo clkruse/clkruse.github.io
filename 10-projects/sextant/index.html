@@ -206,7 +206,7 @@
       you could either be 30° to the left of the GP or 30° to the right.
     </p>
 
-    <aside class="gloss"><span class="gloss-term">Ring of position</span>Every place that sees a star at one altitude. Its center is the ground position; its radius is 90° − altitude.</aside>
+    <aside class="gloss"><span class="gloss-term">Ring of position</span>All the positions where an observer would see the star at the same altitude. The center of the circle is the star’s ground position, and its radius is 90° − altitude.</aside>
     <p>
       In three dimensions, there are even more positions where you can see the star at the same altitude. You
       can move 30° east or west of the star’s ground position, but you can also move 30° north, 30° south,
@@ -219,10 +219,10 @@
         <canvas class="grab"></canvas>
         <div class="demo-controls"></div>
       </div>
-      <figcaption><span class="fig-title">A circle of possible positions</span> Every point on the ring sees the star at the same altitude. Drag the line of sight in the small figure and the ring shrinks. Drag yourself around the ring and the star stays at the same altitude.</figcaption>
+      <figcaption><span class="fig-title">A circle of possible positions</span> The star’s altitude is the same at any position on the circle. Drag the star in the small figure to see how the circle’s diameter changes. Move your position on the circle and see that the star’s altitude remains the same.</figcaption>
     </figure>
 
-    <h3 class="sub" id="crossing-rings"><span class="sec-no">3.1</span><span class="sec-title">Two rings identify a location</span></h3>
+    <h3 class="sub" id="crossing-rings"><span class="sec-no">3.1</span><span class="sec-title">You are located where two rings of position intersect</span></h3>
 
     <p>
       If measuring the altitude of a star gives a full ring of valid positions, how are we going to use the
@@ -234,32 +234,58 @@
 
     <p>Let’s give this a try with two stars:</p>
 
-    <ol class="steps keyed">
-      <li>Measure the altitude of your first star. We’ll use “Vega” in this example. Suppose that it’s <span class="live" data-fix="vega-alt">60°</span>
-        above the horizon. This means that you are <span class="live" data-fix="vega-z">30°</span> from Vega’s ground
-        position.</li>
-      <li>Mark the ring of positions given by Vega by measuring <span class="live" data-fix="vega-z">30°</span> from its GP
-        and tracing a circle.</li>
-      <li>Measure the altitude of star two, “Sirius” in this case. Suppose it’s <span class="live" data-fix="sirius-alt">40°</span> above
-        the horizon.</li>
-      <li>Trace a circle with a radius of <span class="live" data-fix="sirius-z">50°</span> around Sirius’s ground
-        position.</li>
-    </ol>
-
     <figure class="demo" id="demo-twostar" data-initial-preset="sixty-forty">
       <div class="demo-panel">
         <canvas class="grab"></canvas>
         <div class="demo-controls"></div>
       </div>
-      <figcaption><span class="fig-title">Two rings cross at two points</span> The numbers match the steps above. Drag either line of sight in the small figure to change its altitude. Reveal a third star and only one crossing fits all three.</figcaption>
+      <figcaption><span class="fig-title">Two rings cross at two points</span> Follow the steps to draw a ring of position for each star. Drag either line of sight in the small figure to change its altitude.</figcaption>
     </figure>
 
-    <p>
-      These two locations of intersection are often quite far from one another. In most cases, you can simply
-      rule out one of the two possibilities because it’s so far away from your estimated position. Or, you can
-      measure the altitude of a third star and draw another ring of position. These three rings will intersect at
-      only a single point, and that represents your location.
-    </p>
+    <div class="worked-stages" id="fix-stages">
+      <section class="worked-stage" data-stage="1">
+        <p class="stage-title"><span class="step-key" aria-hidden="true">1</span>Measure Vega</p>
+        <p>
+          Measure the altitude of your first star. We’ll use “Vega” in this example. Suppose that it’s <span class="live" data-fix="vega-alt">60°</span>
+          above the horizon. This means that you are <span class="live" data-fix="vega-z">30°</span> from Vega’s ground
+          position.
+        </p>
+      </section>
+
+      <section class="worked-stage" data-stage="2">
+        <p class="stage-title"><span class="step-key" aria-hidden="true">2</span>Draw Vega’s ring</p>
+        <p>
+          Mark the ring of positions given by Vega by measuring <span class="live" data-fix="vega-z">30°</span> from its GP
+          and tracing a circle.
+        </p>
+      </section>
+
+      <section class="worked-stage" data-stage="3">
+        <p class="stage-title"><span class="step-key" aria-hidden="true">3</span>Measure Sirius</p>
+        <p>
+          Measure the altitude of star two, “Sirius” in this case. Suppose it’s <span class="live" data-fix="sirius-alt">40°</span> above
+          the horizon.
+        </p>
+      </section>
+
+      <section class="worked-stage" data-stage="4">
+        <p class="stage-title"><span class="step-key" aria-hidden="true">4</span>Draw Sirius’s ring</p>
+        <p>
+          Trace a circle with a radius of <span class="live" data-fix="sirius-z">50°</span> around Sirius’s ground
+          position. The two circles intersect at two locations. These are often quite far from one another. In
+          most cases, you can simply rule out one of the two possibilities because it’s so far away from your
+          estimated position.
+        </p>
+      </section>
+
+      <section class="worked-stage" data-stage="5">
+        <p class="stage-title"><span class="step-key" aria-hidden="true">5</span>Measure a third star</p>
+        <p>
+          Or, you can measure the altitude of a third star and draw another ring of position. These three rings
+          will intersect at only a single point, and that represents your location.
+        </p>
+      </section>
+    </div>
 
     <h2 id="measuring-altitude"><span class="sec-no">4.0</span><span class="sec-title">How to measure angles precisely</span></h2>
 
@@ -381,9 +407,8 @@
 
     <aside class="gloss"><span class="gloss-term">Aries</span>A point in the sky where the sun sits at the spring equinox. The almanac lists its position each hour along with each star’s offset from this point.</aside>
     <p>
-      Astronomers and navigators settled on using a point in the sky called the First Point of Aries, or just
-      Aries, as this reference. Aries isn’t a star. It is the place in the sky where the Sun sits at the March
-      equinox, when the Sun’s ground position crosses the equator heading north. The Nautical Almanac lists the
+      Astronomers and navigators settled on a consistent reference point that they name “Aries.” This point is
+      given by the position of the sun during the equinox and serves as a fixed standard point in the sky. The Nautical Almanac lists the
       position of Aries each hour of the day across a year, along with a table of offsets for 57 stars of
       interest. You mark the time of day for your sight, look up the position of Aries at that time, and then
       add the offset for your star of interest to find the longitude of your star’s ground position. Latitude
@@ -504,7 +529,7 @@
             </tbody>
           </table>
         </div>
-        <p class="alm-note">The real page lists 57 stars; these are the two you sighted.</p>
+        <p class="alm-note">The real almanac lists 57 stars. Showing only the stars that you measured.</p>
         <table class="sheet">
           <caption><span>Ground positions</span><span>Step 3</span></caption>
           <thead><tr><th scope="col" colspan="3"><span class="sr">Line</span></th><th scope="col">Vega</th><th scope="col">Arcturus</th></tr></thead>
