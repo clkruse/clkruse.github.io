@@ -206,7 +206,7 @@
     const cell = (w - pad * 2) / LAST;
     STEPS.forEach((st, i) => {
       const n = i + 1, tx = pad + cell * (i + 0.5), cur = n === s;
-      const label = compact ? st.short : st.tab;
+      const label = w < 600 ? st.short : st.tab;
       const r = compact ? 6 : 6.5;
       const tw = plateTextWidth(ctx, label, { size: tSize, weight: cur ? 700 : 500 });
       const x0 = tx - (r * 2 + 5 + tw) / 2;

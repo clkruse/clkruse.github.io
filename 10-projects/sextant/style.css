@@ -1084,6 +1084,7 @@ input[type="range"]::-moz-range-thumb {
 .article .sight-form {
   margin: var(--rhythm) 0 var(--half-rhythm);
   border: 1px solid var(--ink);
+  container: sightform / inline-size;
 }
 .article .sight-form > header {
   display: flex; justify-content: space-between; gap: 2ch;
@@ -1093,7 +1094,7 @@ input[type="range"]::-moz-range-thumb {
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 .article .sight-form > header span + span { font-weight: 500; }
-.article .sight-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.article .sight-form .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .article .sight-form .sheet { max-width: none; margin: 0; border: 0; align-self: start; }
 .article .sight-form .cell { border-top: 1px solid var(--ink); }
 .article .sight-form .cell:nth-child(-n+2) { border-top: 0; }
@@ -1111,7 +1112,9 @@ input[type="range"]::-moz-range-thumb {
 .article .sight-form .cell.blank caption span + span { color: var(--faint); }
 .article .sight-form .cell.blank td.pending::after { content: none; }
 .article .sight-form .cell.now caption span:first-child::before { content: "▸ "; color: var(--red); }
-@media (max-width: 720px) {
+/* one column when the form itself is narrow, wherever the page puts it:
+   two blocks side by side each need room for a Vega and an Arcturus column */
+@container sightform (max-width: 660px) {
   .article .sight-form .form-grid { grid-template-columns: 1fr; }
   .article .sight-form .cell,
   .article .sight-form .cell.span + .cell,

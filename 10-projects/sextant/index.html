@@ -55,7 +55,7 @@
 
     <h2 class="part-title"><span class="sec-no">Part one</span><span class="sec-title">The fundamentals</span></h2>
 
-    <h2 id="ground-positions"><span class="sec-no">1.0</span><span class="sec-title">A star has a ground position and altitude</span></h2>
+    <h2 id="ground-positions"><span class="sec-no">1.0</span><span class="sec-title">A star has a ground position and an altitude</span></h2>
 
     <aside class="gloss"><span class="gloss-term">Ground position (GP)</span>The point on Earth directly beneath a star.</aside>
     <p>
@@ -96,7 +96,7 @@
         horizon until it finds the star.</figcaption>
     </figure>
 
-    <h2 id="altitude-distance"><span class="sec-no">2.0</span><span class="sec-title">Finding your position by measuring a star’s altitude</span></h2>
+    <h2 id="altitude-distance"><span class="sec-no">2.0</span><span class="sec-title">A star’s altitude helps find your position</span></h2>
 
     <p>
       How does this fact help us use the stars to find out where on Earth we’re located? One way to find your
@@ -177,7 +177,7 @@
 
     <div class="equation"><span class="eq-body"><span>distance from the GP =</span> <span>90° − altitude</span></span></div>
 
-    <h3 class="sub" id="polaris-example"><span class="sec-no">2.1</span><span class="sec-title">An example: Polaris</span></h3>
+    <h3 class="sub" id="polaris-example"><span class="sec-no">2.1</span><span class="sec-title">The North Star gives latitude</span></h3>
 
     <p>
       Let’s see how this works using the North Star (Polaris). The ground position of Polaris sits almost
@@ -197,7 +197,7 @@
         latitude.</figcaption>
     </figure>
 
-    <h2 id="position-ring"><span class="sec-no">3.0</span><span class="sec-title">Rings of position</span></h2>
+    <h2 id="position-ring"><span class="sec-no">3.0</span><span class="sec-title">A star’s altitude gives a ring of positions</span></h2>
 
     <p>
       You now know that measuring the altitude of a star tells you how far away you are from the star’s ground
@@ -426,11 +426,11 @@
 
 
 
-    <h2 id="worked-example"><span class="sec-no">8.0</span><span class="sec-title">A worked example</span></h2>
+    <h2 id="worked-example"><span class="sec-no">8.0</span><span class="sec-title">Work through a full example</span></h2>
 
     <aside class="gloss"><span class="gloss-term">Nautical Almanac</span>A yearly book of positions for the Sun, Moon, planets, Aries and 57 navigation stars.</aside>
     <p>
-      Let’s find a position from start to finish. It’s 05:16:24 UTC on 19 August 2026, and you’re sailing
+      Let’s find a position from start to finish. It’s just after 05:16 UTC on 19 August 2026, and you’re sailing
       somewhere in the Pacific. You measure two stars, Vega and Arcturus. Follow along in the figure, one step at
       a time.
     </p>
@@ -456,7 +456,7 @@
           <thead><tr><th scope="col" colspan="3"><span class="sr">Line</span></th><th scope="col">Vega</th><th scope="col">Arcturus</th></tr></thead>
           <tbody>
             <tr><td class="no">01</td><th scope="row">Altitude</th><td class="op"></td><td class="val" data-sight="0"><span class="ang"><span class="deg">42°</span><span class="min">30.1′</span></span></td><td class="val" data-sight="1"><span class="ang"><span class="deg">37°</span><span class="min">05.3′</span></span></td></tr>
-            <tr><td class="no">02</td><th scope="row">Time, UTC</th><td class="op"></td><td class="val" colspan="2">05:16:24</td></tr>
+            <tr><td class="no">02</td><th scope="row">Time, UTC</th><td class="op"></td><td class="val" data-pending><span class="ang" data-w="time0">05:16:24</span></td><td class="val" data-pending><span class="ang" data-w="time1">05:16:24</span></td></tr>
             <tr><td class="no">03</td><th scope="row">Date</th><td class="op"></td><td class="val" colspan="2">19 Aug 2026</td></tr>
           </tbody>
         </table>
@@ -466,14 +466,14 @@
         <p class="stage-title"><span class="step-key" aria-hidden="true">2</span>Find Aries</p>
         <p>
           The almanac lists where Aries is at the start of each hour. Look up 05:00 on 19 August, then add how far
-          Aries moves in the extra 16 minutes and 24 seconds, from a table in the back of the book.
+          Aries moves in the extra minutes and seconds of each sight, from a table in the back of the book.
         </p>
         <div class="alm" role="group" aria-label="Almanac excerpt: Aries on 19 August 2026">
           <header><span>2026 August 19 (Wed.)</span><span>excerpt</span></header>
           <div class="cols">
             <table>
               <thead><tr><th scope="col">UT</th><th scope="col">Aries</th></tr></thead>
-              <tbody>
+              <tbody data-alm="hours">
               <tr class="dots"><td colspan="2">···</td></tr>
               <tr><td>02</td><td>357° 26.6′</td></tr>
               <tr><td>03</td><td>12° 29.1′</td></tr>
@@ -486,26 +486,26 @@
               </tbody>
             </table>
             <table>
-              <thead><tr><th scope="col">16<sup>m</sup></th><th scope="col">Aries</th></tr></thead>
-              <tbody>
+              <thead><tr><th scope="col">After the hour</th><th scope="col">Aries</th></tr></thead>
+              <tbody data-alm="inc">
               <tr class="dots"><td colspan="2">···</td></tr>
-              <tr><td>22</td><td>4° 06.2′</td></tr>
-              <tr><td>23</td><td>4° 06.4′</td></tr>
-              <tr class="hit"><td>24</td><td>4° 06.7′</td></tr>
-              <tr><td>25</td><td>4° 06.9′</td></tr>
-              <tr><td>26</td><td>4° 07.2′</td></tr>
+              <tr><td>16<sup>m</sup> 23<sup>s</sup></td><td>4° 06.4′</td></tr>
+              <tr class="hit"><td>16<sup>m</sup> 24<sup>s</sup></td><td>4° 06.7′</td></tr>
+              <tr><td>16<sup>m</sup> 25<sup>s</sup></td><td>4° 06.9′</td></tr>
               <tr class="dots"><td colspan="2">···</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-        <p class="alm-note">Left: Aries at the start of each hour. Right: how far it moves in 16 minutes and so many seconds.</p>
+        <p class="alm-note">Left: Aries at the start of each hour. Right: how far it moves in the minutes and seconds after the hour.</p>
         <table class="sheet">
           <caption><span>Aries at the sight</span><span>Step 2</span></caption>
+          <thead><tr><th scope="col" colspan="3"><span class="sr">Line</span></th><th scope="col">Vega</th><th scope="col">Arcturus</th></tr></thead>
           <tbody>
-            <tr><td class="no">01</td><th scope="row">Aries at 05:00</th><td class="op"></td><td class="val"><span class="ang"><span class="deg">42°</span><span class="min">34.0′</span><span class="hem">W</span></span></td></tr>
-            <tr><td class="no">02</td><th scope="row">Movement in 16 min 24 s</th><td class="op">+</td><td class="val"><span class="ang"><span class="deg">4°</span><span class="min">06.7′</span><span class="hem"></span></span></td></tr>
-            <tr class="total"><td class="no">03</td><th scope="row">Aries at 05:16:24</th><td class="op">=</td><td class="val"><span class="ang"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td></tr>
+            <tr><td class="no">01</td><th scope="row">Time</th><td class="op"></td><td class="val"><span data-w="time0">05:16:24</span></td><td class="val"><span data-w="time1">05:16:24</span></td></tr>
+            <tr><td class="no">02</td><th scope="row">Aries on the hour</th><td class="op"></td><td class="val"><span class="ang" data-w="hr0"><span class="deg">42°</span><span class="min">34.0′</span><span class="hem">W</span></span></td><td class="val"><span class="ang" data-w="hr1"><span class="deg">42°</span><span class="min">34.0′</span><span class="hem">W</span></span></td></tr>
+            <tr><td class="no">03</td><th scope="row">Movement</th><td class="op">+</td><td class="val"><span class="ang" data-w="inc0"><span class="deg">4°</span><span class="min">06.7′</span><span class="hem"></span></span></td><td class="val"><span class="ang" data-w="inc1"><span class="deg">4°</span><span class="min">06.7′</span><span class="hem"></span></span></td></tr>
+            <tr class="total"><td class="no">04</td><th scope="row">Aries at the sight</th><td class="op">=</td><td class="val"><span class="ang" data-w="ar0"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td><td class="val"><span class="ang" data-w="ar1"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td></tr>
           </tbody>
         </table>
       </section>
@@ -534,16 +534,16 @@
           <caption><span>Ground positions</span><span>Step 3</span></caption>
           <thead><tr><th scope="col" colspan="3"><span class="sr">Line</span></th><th scope="col">Vega</th><th scope="col">Arcturus</th></tr></thead>
           <tbody>
-            <tr><td class="no">01</td><th scope="row">Aries</th><td class="op"></td><td class="val"><span class="ang"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td><td class="val"><span class="ang"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td></tr>
+            <tr><td class="no">01</td><th scope="row">Aries</th><td class="op"></td><td class="val"><span class="ang" data-w="ar0"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td><td class="val"><span class="ang" data-w="ar1"><span class="deg">46°</span><span class="min">40.7′</span><span class="hem">W</span></span></td></tr>
             <tr><td class="no">02</td><th scope="row">Offset from Aries</th><td class="op">+</td><td class="val"><span class="ang"><span class="deg">80°</span><span class="min">32.1′</span><span class="hem"></span></span></td><td class="val"><span class="ang"><span class="deg">145°</span><span class="min">46.8′</span><span class="hem"></span></span></td></tr>
-            <tr class="total"><td class="no">03</td><th scope="row">Longitude</th><td class="op">=</td><td class="val"><span class="ang"><span class="deg">127°</span><span class="min">12.8′</span><span class="hem">W</span></span></td><td class="val"><span class="ang"><span class="deg">192°</span><span class="min">27.5′</span><span class="hem">W</span></span></td></tr>
-            <tr><td class="no">04</td><th scope="row">Wrapped to east</th><td class="op"></td><td class="val"></td><td class="val"><span class="ang"><span class="deg">167°</span><span class="min">32.5′</span><span class="hem">E</span></span></td></tr>
+            <tr class="total"><td class="no">03</td><th scope="row">Longitude</th><td class="op">=</td><td class="val"><span class="ang" data-w="lw0"><span class="deg">127°</span><span class="min">12.8′</span><span class="hem">W</span></span></td><td class="val"><span class="ang" data-w="lw1"><span class="deg">192°</span><span class="min">27.5′</span><span class="hem">W</span></span></td></tr>
+            <tr><td class="no">04</td><th scope="row">Wrapped to east</th><td class="op"></td><td class="val" data-w="we0"></td><td class="val" data-w="we1"><span class="ang"><span class="deg">167°</span><span class="min">32.5′</span><span class="hem">E</span></span></td></tr>
             <tr><td class="no">05</td><th scope="row">Latitude</th><td class="op"></td><td class="val"><span class="ang"><span class="deg">38°</span><span class="min">48.6′</span><span class="hem">N</span></span></td><td class="val"><span class="ang"><span class="deg">19°</span><span class="min">02.8′</span><span class="hem">N</span></span></td></tr>
           </tbody>
         </table>
         <p>
           Arcturus comes out more than 180° west, so it wraps around to the east:
-          <span class="num">360° − 192° 27.5′ = 167° 32.5′ E</span>. Vega’s ground position is off California, and
+          <span class="num" data-w="wrap">360° − 192° 27.5′ = 167° 32.5′ E</span>. Vega’s ground position is off California, and
           Arcturus’s is near Wake Island.
         </p>
       </section>
