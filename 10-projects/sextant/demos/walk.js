@@ -56,8 +56,7 @@
     // the outside view, with "Your view" in the caption
     const layout = plateDetailLayout(w, h, compact, ctx);
     const { detail, field } = layout;
-    const headH = plateDetailHeading(ctx, layout, 'FROM OUTSIDE · THE SAME MOMENT');
-    const globeBox = { x: field.x, y: field.y + headH, w: field.w, h: field.h - headH };
+    const globeBox = { x: field.x, y: field.y, w: field.w, h: field.h };
 
     const look = drawGlobe(ctx, globeBox, z, alt, compact, detail);
     plateAltitudeInstrument(detail, {

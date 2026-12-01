@@ -159,7 +159,7 @@ const MOTION = (() => {
     const size = compact ? 8 : 9;
     const pad = compact ? 10 : 16;
     const detail = plateCaptionDetail(ctx);
-    M.heading(ctx, w / 2, pad + 4, 'THE STARLIGHT HOLDS STILL · THE EARTH TURNS UNDER IT', compact);
+    M.heading(ctx, w / 2, pad + 4, 'THE STARS ARE FIXED BUT THE EARTH TURNS', compact);
     const starR = compact ? 7 : 9;
     const starY = pad + (compact ? 30 : 36) + starR;
     const rayTop = starY + starR + 6;

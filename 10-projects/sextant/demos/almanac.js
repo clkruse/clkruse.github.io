@@ -145,7 +145,7 @@
     const rowStep = compact ? 15 : 16, row0 = pad + (compact ? 32 : 32);
     const rowY = i => row0 + (STARS.length - 1 - i) * rowStep;
     const skyY = rowY(0) + (compact ? 13 : 14);
-    plateText(ctx, 'THE SKY · EACH STAR’S FIXED OFFSET FROM ARIES', x0, pad + 5, { size: size - 0.5, weight: 700 });
+    plateText(ctx, 'EACH STAR’S FIXED OFFSET FROM ARIES', x0, pad + 5, { size: size - 0.5, weight: 700 });
     plateLine(ctx, { x: x0, y: skyY }, { x: x0 + W, y: skyY }, { weight: 1.2 });
     for (let o = -40; o <= 320; o += 10) {
       const x = xA - o * k;
@@ -194,7 +194,7 @@
     ctx.restore();
     ctx.save(); ctx.strokeStyle = PLATE.ink; ctx.lineWidth = 1.2;
     ctx.strokeRect(x0, mapTop, W, mapBot - mapTop); ctx.restore();
-    plateText(ctx, 'THE GROUND · SLIDES EAST', x0, mapBot + (compact ? 12 : 14), { size: size - 0.5, weight: 700 });
+    plateText(ctx, 'THE GROUND MOVES TO THE EAST', x0, mapBot + (compact ? 12 : 14), { size: size - 0.5, weight: 700 });
     // the ground's longitude scale under the map
     // where the scale is tight, Greenwich's neighbours give it their room
     const tickOpts = { size: size - 1.5 };

@@ -80,7 +80,7 @@
     ctx.fillStyle = PLATE.paper;
     ctx.fillRect(0, 0, w, h);
     geo = drawSextantPlate(ctx, w, h, {
-      hs: reading.v, starAlt: STAR, fov: FOV, k: geo && geo.k, title: 'A SEXTANT · TWO LINES OF SIGHT',
+      hs: reading.v, starAlt: STAR, fov: FOV, k: geo && geo.k, title: 'A SEXTANT SHOWS A SIDE-BY-SIDE VIEW',
     });
     drawSextantEyepiece(ctx, geo, { hs: reading.v, starAlt: STAR, fov: FOV });
   }
