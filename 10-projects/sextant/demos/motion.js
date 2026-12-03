@@ -299,7 +299,9 @@ const MOTION = (() => {
     if (left && !compact) {
       const pOpts = { size: size - 1, align: 'right' };
       const pBox = boxOf(`${M.DEC}° N`, left.x - 6, left.y, pOpts);
-      if (!taken.some(o => hits(pBox, o))) plateText(ctx, `${M.DEC}° N`, left.x - 6, left.y, pOpts);
+      // with a little air: a name just clear of it still reads as touching
+      const near = { x: pBox.x - 4, y: pBox.y - 6, w: pBox.w + 8, h: pBox.h + 12 };
+      if (!taken.some(o => hits(near, o))) plateText(ctx, `${M.DEC}° N`, left.x - 6, left.y, pOpts);
     }
 
     timeStat.set(M.fmtH(hours.v));

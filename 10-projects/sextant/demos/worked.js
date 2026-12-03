@@ -22,7 +22,7 @@
   // the step on show (0 until the first draw)
   let shown = 0;
   const d = createDemo('demo-worked', {
-    aspect: { valueOf: () => (stacked() ? 1.4 : 1.55) }, maxH: 540,
+    aspect: { valueOf: () => (stacked() ? 1.4 : 1.3) }, maxH: 540,
     // on a phone the sextant and its eyepiece need less height than the
     // globe, so step 1's figure is shorter
     compactAspect: { valueOf: () => (shown <= 1 ? 1.06 : 0.78) }, compactMaxH: 560, draw,

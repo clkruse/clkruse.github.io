@@ -765,3 +765,95 @@ html .journal-byline { padding-top: 0; }
   html .gloss { margin: 0 0 0.75rem; }
   html .article figure.demo > figcaption { margin-top: 0.55rem; }
 }
+
+/* ––––––––––––––––––––––––––––––––––––––––––––––––
+   Typesetting. One line unit (--L) for every gap; Charter justified and
+   hyphenated with indents in place of paragraph gaps; pure black; heads
+   in tracked Jost capitals at text size; part titles centred; captions
+   that open "Figure 3-2."; figures flush with the text column on both
+   edges. Selectors carry :root so these settle over the rules above.
+   –––––––––––––––––––––––––––––––––––––––––––––––– */
+
+html:root {
+  --L: 1.4rem;
+  --rhythm: var(--L);
+  --half-rhythm: calc(var(--L) / 2);
+  --para: 0rem;
+  --line: var(--L);
+  --block: calc(var(--L) * 2);
+  --section: calc(var(--L) * 3);
+  --part: calc(var(--L) * 4);
+}
+@media (prefers-color-scheme: light) { html:root { --ink: #000; --faint: #000; --hair: #000; } }
+@media (min-width: 1600px) { html:root { font-size: 16px; } }
+@media (min-width: 1100px) { html:root { --text: 36rem; --over: 0rem; --page: calc(var(--m) + var(--m-gap) + 36rem); } }
+
+/* ––– text: Charter, justified, on the line ––– */
+html:root body { font: 400 1rem/var(--L) var(--font-body); font-kerning: normal; text-rendering: optimizeLegibility; }
+@media (min-width: 1100px) { html:root body { font-size: 1rem; } }
+html:root .article :is(p, ul, ol) { margin: 0; }
+html:root .article p {
+  text-align: justify; text-align-last: left; text-wrap: pretty;
+  -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3;
+}
+html:root .article p + p,
+html:root .article p + .gloss + p { text-indent: 1.5em; }
+html:root .article .stage-title + p,
+html:root .article .alm-note,
+html:root .article p.stage-title { text-indent: 0; }
+html:root .article a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+html:root .equation { margin: var(--L) 0; }
+html:root .article .live, html:root .num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ––– title block: Futura capitals, as now, on the line ––– */
+html:root .pixel-title { font: 600 2.2rem/calc(var(--L) * 2) var(--font-plate); letter-spacing: 0.1em; margin: 0; }
+html:root .pixel-tagline { font: 400 1.1rem/var(--L) var(--font-plate); max-width: none; margin: 0 0 var(--L); }
+html:root .journal-byline { font: 500 0.72rem/var(--L) var(--font-plate); letter-spacing: 0.14em; padding: 0; }
+html:root .home-link { color: var(--ink); }
+
+/* ––– heads: Futura capitals at text size; the number keeps its red ––– */
+html:root .article :is(h2, h3) {
+  margin-bottom: calc(var(--L) / 2);
+  padding-top: calc(var(--L) / 2);
+  font: 500 0.86rem/var(--L) var(--font-plate);
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+html:root .article :is(h2, h3) .sec-no { font: inherit; letter-spacing: 0.08em; font-variant-numeric: lining-nums tabular-nums; }
+/* a sub-section is set the same; it just goes without the rule above */
+html:root .article h3.sub { padding-top: 0; }
+
+/* a part opens centred, like a section title page */
+html:root .article h2.part-title {
+  display: block; text-align: center;
+  padding-top: calc(var(--L) * 1.5); margin-bottom: var(--L);
+  font: 600 1.15rem/var(--L) var(--font-plate); letter-spacing: 0.18em;
+}
+html:root .article > h2.part-title:first-child { padding-top: 0; }
+html:root .article h2.part-title :is(.sec-no, .sec-title) { display: block; }
+html:root .article h2.part-title .sec-no { font: 500 0.72rem/var(--L) var(--font-plate); letter-spacing: 0.18em; color: var(--ink); }
+html:root .article h2.part-title + h2 { margin-top: var(--L); padding-top: 0; }
+html:root .article :is(h2, h3) + figure.demo { margin-top: calc(var(--L) / 2); }
+html:root .article .stage-title { font: 600 1rem/var(--L) var(--font-plate); margin-top: calc(var(--L) / 2); }
+
+/* ––– margin: captions and definitions in Jost, on a three-quarter line ––– */
+html:root .gloss,
+html:root .article figure.demo > figcaption { font: 400 0.82rem/calc(var(--L) * 0.75) var(--font-plate); padding-top: calc(var(--L) * 0.25 - 1px); }
+html:root .gloss-term { font: 600 0.68rem/calc(var(--L) * 0.75) var(--font-plate); letter-spacing: 0.12em; margin-bottom: 0; }
+html:root .article figure.demo > figcaption[data-no]::before {
+  content: "Figure " attr(data-no) ".";
+  font: 500 0.82rem/calc(var(--L) * 0.75) var(--font-plate); letter-spacing: 0.02em; text-transform: none; margin-bottom: 0;
+}
+html:root .article figure.demo .fig-title { font-weight: 600; line-height: inherit; margin-bottom: calc(var(--L) * 0.375); }
+html:root .article .alm + .alm-note { font: 400 0.82rem/calc(var(--L) * 0.75) var(--font-plate); color: var(--ink); }
+
+@media (max-width: 720px) {
+  html:root .pixel-title { font-size: 1.75rem; letter-spacing: 0.07em; }
+  html:root .article h2.part-title { text-align: left; }
+  /* a phone's column is too narrow to justify without rivers */
+  html:root .article p { text-align: left; }
+  html:root .article :is(h2, h3) { letter-spacing: 0.1em; }
+  html:root .gloss { border-top-color: var(--ink); margin: calc(var(--L) / 2) 0; }
+  html:root .article p + .gloss + p { text-indent: 0; }
+  html:root .article figure.demo > figcaption { font-size: 0.9rem; line-height: calc(var(--L) * 0.875); }
+  html:root .article figure.demo > figcaption[data-no]::before { font-size: 1em; margin-right: 0.5em; }
+}
