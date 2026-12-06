@@ -810,6 +810,11 @@ html:root .pixel-title { font: 600 2.2rem/calc(var(--L) * 2) var(--font-plate); 
 html:root .pixel-tagline { font: 400 1.1rem/var(--L) var(--font-plate); max-width: none; margin: 0 0 var(--L); }
 html:root .journal-byline { font: 500 0.72rem/var(--L) var(--font-plate); letter-spacing: 0.14em; padding: 0; }
 html:root .home-link { color: var(--ink); }
+/* the mark is cut to the capitals: their height, standing on their baseline */
+html:root .byline-name { display: inline-flex; align-items: baseline; gap: 1.1em; }
+html:root .byline-x { display: inline-block; color: var(--ink); line-height: 0; }
+html:root .byline-x svg { width: 0.78em; height: 0.71em; display: block; }
+html:root .byline-x:hover { opacity: 0.6; }
 
 /* ––– heads: Futura capitals at text size; the number keeps its red ––– */
 html:root .article :is(h2, h3) {
